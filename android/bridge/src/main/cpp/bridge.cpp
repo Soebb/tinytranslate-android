@@ -99,13 +99,13 @@ Java_org_soebb_tinytranslate_TinyTranslate_threadsNative(JNIEnv*,jclass,jlong ha
     if(s) tinytranslate_set_threads(s->tr,static_cast<uint32_t>(threads));
 }
 extern "C" JNIEXPORT jlong JNICALL
-Java_org_soebb_tinytranslate_TinyTranslate_streamNative(JNIEnv* env,jclass,jlong handle,jbyteArray input,jint beam,jint controls,jboolean html) {
+Java_org_soebb_tinytranslate_TinyTranslate_streamNative(JNIEnv* env,jclass,jlong handle,jbyteArray input,jint beam,jint controls,jboolean html,jfloat penalty,jint maxTokens) {
     auto* s=reinterpret_cast<Session*>(handle);
     if(!s || !input) return 0;
     jsize n=env->GetArrayLength(input);
     jbyte* bytes=env->GetByteArrayElements(input,nullptr);
     if(!bytes) return 0;
-    auto* stream=tinytranslate_stream_new(s->tr,n ? reinterpret_cast<const char*>(bytes) : "",n,html?1:0,beam,static_cast<uint16_t>(controls));
+    auto* stream=tinytranslate_stream_new_options(s->tr,n ? reinterpret_cast<const char*>(bytes) : "",n,html?1:0,beam,static_cast<uint16_t>(controls),penalty,static_cast<size_t>(maxTokens));
     env->ReleaseByteArrayElements(input,bytes,JNI_ABORT);
     return reinterpret_cast<jlong>(stream);
 }
@@ -124,4 +124,13 @@ Java_org_soebb_tinytranslate_TinyTranslate_nextNative(JNIEnv* env,jclass,jlong h
 extern "C" JNIEXPORT void JNICALL
 Java_org_soebb_tinytranslate_TinyTranslate_freeStreamNative(JNIEnv*,jclass,jlong handle) {
     tinytranslate_stream_free(reinterpret_cast<tinytranslate_stream*>(handle));
+}
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_tokenCountNative(JNIEnv*,jclass,jlong stream) {
+    return static_cast<jlong>(tinytranslate_stream_token_count(reinterpret_cast<tinytranslate_stream*>(stream)));
+}
+extern "C" JNIEXPORT jint JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_versionNative(JNIEnv*,jclass) {
+    return static_cast<jint>(tinytranslate_version());
 }
