@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(tinytranslate_jni LANGUAGES CXX)
+add_library(tinytranslate_core STATIC IMPORTED)
+set_target_properties(tinytranslate_core PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/libs/${ANDROID_ABI}/libtinytranslate.a")
+add_library(tinytranslate_jni SHARED bridge.cpp)
+target_include_directories(tinytranslate_jni PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../include")
+target_link_libraries(tinytranslate_jni PRIVATE tinytranslate_core log android dl m)
