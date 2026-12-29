@@ -55,3 +55,73 @@ Java_org_soebb_tinytranslate_TinyTranslate_closeNative(JNIEnv*,jclass,jlong hand
     auto* s=reinterpret_cast<Session*>(handle);
     if(s) { tinytranslate_free(s->tr); delete s; }
 }
+
+static void fail(JNIEnv* env,const char* msg) {
+    if (!env->ExceptionCheck()) {
+        jclass ex=env->FindClass("java/lang/IllegalStateException");
+        if(ex) env->ThrowNew(ex,msg);
+    }
+}
+extern "C" JNIEXPORT jlong JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_coreNative(JNIEnv* env,jclass,jstring path) {
+    if(!path) return 0;
+    const char* p=env->GetStringUTFChars(path,nullptr);
+    if(!p) return 0;
+    char err[512]={};
+    auto* core=tinytranslate_core_load_file(p,err,sizeof(err));
+    env->ReleaseStringUTFChars(path,p);
+    if(!core) fail(env,err[0]?err:"Could not load core");
+    return reinterpret_cast<jlong>(core);
+}
+extern "C" JNIEXPORT void JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_freeCoreNative(JNIEnv*,jclass,jlong core) {
+    tinytranslate_core_free(reinterpret_cast<tinytranslate_core*>(core));
+}
+extern "C" JNIEXPORT jlong JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_openSharedNative(JNIEnv* env,jclass,jlong core,jstring src,jstring srcIn,jstring dst,jstring dstOut) {
+    jstring args[]={src,srcIn,dst,dstOut};
+    const char* paths[4]={};
+    for(int i=0;i<4;i++) {
+        if(!args[i]) break;
+        paths[i]=env->GetStringUTFChars(args[i],nullptr);
+        if(!paths[i]) break;
+    }
+    char err[512]={};
+    tinytranslate_translator* tr=nullptr;
+    if(core && paths[3]) tr=tinytranslate_load_file(reinterpret_cast<tinytranslate_core*>(core),paths[0],paths[1],paths[2],paths[3],err,sizeof(err));
+    for(int i=0;i<4;i++) if(paths[i]) env->ReleaseStringUTFChars(args[i],paths[i]);
+    if(!tr) { fail(env,err[0]?err:"Could not load translator"); return 0; }
+    return reinterpret_cast<jlong>(new Session{tr});
+}
+extern "C" JNIEXPORT void JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_threadsNative(JNIEnv*,jclass,jlong handle,jint threads) {
+    auto* s=reinterpret_cast<Session*>(handle);
+    if(s) tinytranslate_set_threads(s->tr,static_cast<uint32_t>(threads));
+}
+extern "C" JNIEXPORT jlong JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_streamNative(JNIEnv* env,jclass,jlong handle,jbyteArray input,jint beam,jint controls,jboolean html) {
+    auto* s=reinterpret_cast<Session*>(handle);
+    if(!s || !input) return 0;
+    jsize n=env->GetArrayLength(input);
+    jbyte* bytes=env->GetByteArrayElements(input,nullptr);
+    if(!bytes) return 0;
+    auto* stream=tinytranslate_stream_new(s->tr,reinterpret_cast<const char*>(bytes),n,html?1:0,beam,static_cast<uint16_t>(controls));
+    env->ReleaseByteArrayElements(input,bytes,JNI_ABORT);
+    return reinterpret_cast<jlong>(stream);
+}
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_nextNative(JNIEnv* env,jclass,jlong handle) {
+    auto* s=reinterpret_cast<tinytranslate_stream*>(handle);
+    if(!s) return nullptr;
+    const char* text=tinytranslate_stream_next(s);
+    if(!text) return nullptr;
+    size_t n=std::strlen(text);
+    if(n>INT32_MAX) { fail(env,"Stream result too large"); return nullptr; }
+    jbyteArray out=env->NewByteArray(static_cast<jsize>(n));
+    if(out) env->SetByteArrayRegion(out,0,static_cast<jsize>(n),reinterpret_cast<const jbyte*>(text));
+    return out;
+}
+extern "C" JNIEXPORT void JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_freeStreamNative(JNIEnv*,jclass,jlong handle) {
+    tinytranslate_stream_free(reinterpret_cast<tinytranslate_stream*>(handle));
+}
