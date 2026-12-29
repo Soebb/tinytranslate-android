@@ -40,24 +40,27 @@ The `android-library` branch adds a Java/JNI wrapper around the existing Rust C 
 
 ### Usage
 
-Copy the AAR into your app's `libs/` directory and add `implementation(files("libs/bridge-release.aar"))` to the app dependencies. Models are downloaded separately. The AAR declares INTERNET permission.
+Copy `bridge-release.aar` into your app's `libs/` directory and add `implementation(files("libs/bridge-release.aar"))`. Models are not bundled or downloaded automatically. The application chooses which language pair to install. The AAR declares INTERNET permission for optional downloads.
 
-Run this on a worker thread (not the UI thread):
+On a worker thread:
 
 ```java
 import org.soebb.tinytranslate.ModelManager;
 import org.soebb.tinytranslate.TinyTranslate;
 
 ModelManager models = new ModelManager(context);
-models.downloadEnglishPersian((file, percent) -> {
-    // Called on the worker thread; percent is -1 if unknown.
-});
-try (TinyTranslate translator = models.openEnglishPersian()) {
+String source = "en", target = "fa"; // example only
+if (!models.isInstalled(source, target)) {
+    models.download(source, target, (file, percent) -> {
+        // Worker thread; percent is -1 if unknown.
+    });
+}
+try (TinyTranslate translator = models.open(source, target)) {
     String result = translator.translate("Hello world", 2, 0);
 }
 ```
 
-The default directory is the app's private files directory under `tinytranslate/models`. Use `new ModelManager(File)` for a custom directory. `isEnglishPersianInstalled()` checks that all five files exist and are nonempty; it does not verify their contents. Downloading skips existing nonempty files. Gzip extraction checks the stream CRC; interrupted downloads are discarded and retried from the beginning. Delete damaged packs before retrying. Progress callbacks run on the calling thread; dispatch UI updates to the main thread. The caller must close the translator.
+`ModelManager.supportedLanguages()` returns supported tags and aliases from the model catalog. Tags are case-insensitive. Only the core and the packs needed for the requested direction are downloaded. The default directory is the app's private `files/tinytranslate/models`; use `new ModelManager(File)` for a custom directory. Existing nonempty files are reused; this check does not verify their contents. Gzip extraction checks the stream CRC. Interrupted downloads are discarded and retried from the beginning. Delete damaged packs before retrying. Call download and open on a worker thread; dispatch UI updates to the main thread. The caller must close the translator.
 
 The low-level `TinyTranslate` constructor still accepts five explicit paths (core, source, source input, destination, destination output). Beam 1 is greedy, 2 is faster beam search, 4 is the default quality setting (0 selects default). Controls are the bitmask described in include/tinytranslate.h. The wrapper currently supports plain text, not streaming or HTML.
 
@@ -65,6 +68,6 @@ The low-level `TinyTranslate` constructor still accepts five explicit paths (cor
 
 Install Rust, Android SDK 35, NDK 27.2.12479018, CMake 3.22.1, JDK 17 and Gradle 8.9. The workflow builds Rust static libraries for each ABI before invoking Gradle. See .github/workflows/android-library.yml for the exact commands. Model packs are downloaded separately by ModelManager. Android integration is experimental; device testing is required.
 
-### Test app
+### Sample app
 
-The workflow also publishes `sample-debug.apk`. The sample uses ModelManager to download and load the five English-to-Persian packs from this repository's android-library branch. Its editable path defaults to the app's external files models directory. Tap Download / load English → Persian, wait for download and loading, then tap Translate. Internet access is required for the first download. Existing nonempty files are reused; delete the models directory to force a fresh download. Interrupted downloads use .part files and are retried from the beginning. Gzip decompression checks the compressed stream CRC. The sample is experimental, not a production downloader.
+The sample source remains in `android/sample` for reference, but is no longer included in the Gradle build or published in releases. The workflow publishes only the AAR.
