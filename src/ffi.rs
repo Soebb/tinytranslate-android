@@ -448,3 +448,26 @@ pub unsafe extern "C" fn tinytranslate_stream_free(s: *mut CStream) {
         }
     });
 }
+
+/// Extended streaming options for Android bindings.
+#[no_mangle]
+pub unsafe extern "C" fn tinytranslate_stream_new_options(
+    tr: *const CTranslator, text: *const c_char, len: usize, html: i32,
+    beam: u32, controls: u16, penalty: f32, max_tokens: usize,
+) -> *mut CStream {
+    guard_ffi(core::ptr::null_mut(), || {
+        let Some(owner) = tr.as_ref().map(|h| h.0.clone()) else { return core::ptr::null_mut(); };
+        if text.is_null() || len > isize::MAX as usize { return core::ptr::null_mut(); }
+        let Ok(s) = core::str::from_utf8(core::slice::from_raw_parts(text as *const u8, len)) else { return core::ptr::null_mut(); };
+        let opt = TranslateOptions { is_html: html != 0, beam: if beam == 0 { DEFAULT_BEAM } else { (beam as usize).min(8) },
+            length_penalty: if penalty.is_finite() && penalty >= 0.0 { penalty } else { DEFAULT_LENGTH_PENALTY },
+            max_tokens_per_chunk: max_tokens, ctrl_mask: controls };
+        let tr_ref: &'static Translator = &*(Arc::as_ptr(&owner));
+        let sess = tr_ref.start_stream(s, opt);
+        Box::into_raw(Box::new(CStream { sess, _owner: owner, out: Vec::new() }))
+    })
+}
+#[no_mangle]
+pub unsafe extern "C" fn tinytranslate_stream_token_count(s: *const CStream) -> usize {
+    guard_ffi(0, || s.as_ref().map_or(0, |s| s.sess.token_count()))
+}
