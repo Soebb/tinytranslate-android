@@ -4,3 +4,5 @@ rootProject.name = "TinyTranslateAndroid"
 include(":bridge")
 
 include(":sample")
+
+include(":kotlin-smoke")
