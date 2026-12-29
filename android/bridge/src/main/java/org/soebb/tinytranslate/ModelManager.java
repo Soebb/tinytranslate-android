@@ -21,7 +21,7 @@ public final class ModelManager {
                 throw new InterruptedIOException("Download cancelled");
         }
     }
-    private static final String BASE = "https://raw.githubusercontent.com/Soebb/tinytranslate-android/android-library/models/";
+    private static final String BASE = "https://raw.githubusercontent.com/Soebb/tinytranslate-android/master/models/";
     private final File directory;
 
     public ModelManager(Context context) {
