@@ -77,6 +77,33 @@ models.download("en", "fa", (file, percent) -> { /* update UI via main thread */
 
 Cancellation throws `InterruptedIOException` on the worker thread and removes the current partial file. Previously completed packs remain installed. Cancellation is cooperative: a blocking network read may wait until its timeout. Catch `IOException` and check `token.isCancelled()` to distinguish cancellation. The token cannot be reused after cancellation. Call download and open on a worker thread; dispatch UI updates to the main thread. The caller must close the translator.
 
+### Translation options (Rust and Java)
+
+Rust already exposes `TranslateOptions` and `Translator::translate_with_options`. The C ABI now also exposes `tinytranslate_translate_options`; the original function remains available. Java exposes the same per-request settings:
+
+```java
+TranslationOptions options = new TranslationOptions.Builder()
+    .beamSize(2)
+    .html(false)
+    .lengthPenalty(0.6f)
+    .maxTokensPerChunk(0)
+    .controls(TranslationOptions.FORMAL | TranslationOptions.SPEAKER_MALE)
+    .build();
+String result = translator.translate("Hello world", options);
+```
+
+Defaults: beam 4 (0 also selects default), plain text, length penalty 0.6, automatic token budget (0), automatic controls (0). Beam 1 is greedy; 2–8 use beam search. A positive token limit caps output per chunk. Length penalty affects beam ranking. HTML mode uses the existing Telegram HTML processing and link placeholder conventions in the C header. Control flags include speaker/addressee gender, formality and plural you; effects depend on the target language and model. `TranslationOptions.variantForLocale("en-GB")` returns the variant bits to OR with other flags, matching Rust `ctrl_mask_for_locale`. Use a locale matching the target language. Unknown locales select the default variant.
+
+Rust example:
+
+```rust
+use tinytranslate::TranslateOptions;
+let result = translator.translate_with_options("Hello world", TranslateOptions {
+    beam: 2,
+    ..Default::default()
+});
+```
+
 The low-level `TinyTranslate` constructor still accepts five explicit paths (core, source, source input, destination, destination output). Beam 1 is greedy, 2 is faster beam search, 4 is the default quality setting (0 selects default). Controls are the bitmask described in include/tinytranslate.h. The wrapper currently supports plain text, not streaming or HTML.
 
 ### Build
