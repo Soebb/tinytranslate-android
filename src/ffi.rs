@@ -471,3 +471,26 @@ pub unsafe extern "C" fn tinytranslate_stream_new_options(
 pub unsafe extern "C" fn tinytranslate_stream_token_count(s: *const CStream) -> usize {
     guard_ffi(0, || s.as_ref().map_or(0, |s| s.sess.token_count()))
 }
+
+/// Raw token-ID inference. Returned buffer must be freed with tinytranslate_ids_free.
+#[no_mangle]
+pub unsafe extern "C" fn tinytranslate_ids(
+    tr: *const CTranslator, ids: *const u32, len: usize, beam: u32,
+    max_new_tokens: usize, controls: u16, out_len: *mut usize,
+) -> *mut u32 {
+    guard_ffi(core::ptr::null_mut(), || {
+        if out_len.is_null() || ids.is_null() || len > isize::MAX as usize / 4 { return core::ptr::null_mut(); }
+        *out_len = 0;
+        let Some(tr) = tr.as_ref() else { return core::ptr::null_mut(); };
+        let input = core::slice::from_raw_parts(ids, len);
+        let result = tr.0.translate_ids(input, if beam == 0 { DEFAULT_BEAM } else { (beam as usize).min(8) }, max_new_tokens, controls).into_boxed_slice();
+        *out_len = result.len();
+        Box::into_raw(result) as *mut u32
+    })
+}
+#[no_mangle]
+pub unsafe extern "C" fn tinytranslate_ids_free(ids: *mut u32, len: usize) {
+    guard_ffi((), || {
+        if !ids.is_null() { drop(Box::from_raw(core::ptr::slice_from_raw_parts_mut(ids, len))); }
+    });
+}
