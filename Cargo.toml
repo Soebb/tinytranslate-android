@@ -2,8 +2,8 @@
 name = "tinytranslate"
 version = "0.2.0"
 edition = "2021"
-license = "GPL-3.0-or-later"
-include = ["src/**", "include/**", "Cargo.toml", "LICENSE", "LICENSE-EXCEPTION.md", "README.md"]
+license = "Apache-2.0"
+include = ["src/**", "include/**", "Cargo.toml", "LICENSE", "README.md"]
 
 [lib]
 crate-type = ["rlib", "staticlib", "cdylib"]
