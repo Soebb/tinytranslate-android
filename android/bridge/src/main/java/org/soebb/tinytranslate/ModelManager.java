@@ -11,6 +11,16 @@ public final class ModelManager {
         /** percent is -1 when the server does not provide a length. Called on the worker thread. */
         void onProgress(String file, int percent);
     }
+    /** Cooperative cancellation for one download request. Create a new token per request. */
+    public static final class CancellationToken {
+        private volatile boolean cancelled;
+        public void cancel() { cancelled = true; }
+        public boolean isCancelled() { return cancelled; }
+        private void check() throws InterruptedIOException {
+            if (cancelled || Thread.currentThread().isInterrupted())
+                throw new InterruptedIOException("Download cancelled");
+        }
+    }
     private static final String BASE = "https://raw.githubusercontent.com/Soebb/tinytranslate-android/android-library/models/";
     private final File directory;
 
@@ -37,13 +47,40 @@ public final class ModelManager {
     }
     /** Downloads only missing packs for the requested direction. Worker thread only. */
     public synchronized void download(String source, String target, ProgressListener listener) throws IOException {
+        download(source, target, listener, new CancellationToken());
+    }
+    /** Cancellation is cooperative; a blocking network read may take until its timeout. */
+    public synchronized void download(String source, String target, ProgressListener listener, CancellationToken token) throws IOException {
+        if (token == null) throw new NullPointerException("token");
+        token.check();
         String[] names = files(source, target);
         if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Cannot create " + directory);
         for (String name : names) {
+            token.check();
             File dest = new File(directory, name);
             if (dest.isFile() && dest.length() > 0) continue;
-            download(name, dest, listener);
+            download(name, dest, listener, token);
         }
+    }
+    /** Total bytes of installed packs, excluding partial downloads. */
+    public long installedBytes() {
+        File[] entries = directory.listFiles();
+        long bytes = 0;
+        if (entries != null) for (File f : entries)
+            if (f.isFile() && f.getName().endsWith(".ttpack")) bytes += f.length();
+        return bytes;
+    }
+    /** Remove the three packs for a language (shared across directions). Close translators first. */
+    public synchronized void deleteLanguage(String language) throws IOException {
+        String code = LanguageCatalog.resolve(language);
+        for (String name : new String[]{code+".ttpack", code+"_in.ttpack", code+"_out.ttpack"})
+            deletePack(name);
+    }
+    /** Remove the shared core; all directions will require it again. Close translators first. */
+    public synchronized void deleteCore() throws IOException { deletePack("core.ttpack"); }
+    private void deletePack(String name) throws IOException {
+        File f = new File(directory, name);
+        if (f.exists() && !f.delete()) throw new IOException("Cannot delete " + name);
     }
     public TinyTranslate open(String source, String target) {
         String[] names = files(source, target);
@@ -54,12 +91,13 @@ public final class ModelManager {
     public void downloadEnglishPersian(ProgressListener listener) throws IOException { download("en", "fa", listener); }
     public TinyTranslate openEnglishPersian() { return open("en", "fa"); }
     private String path(String name) { return new File(directory, name).getAbsolutePath(); }
-    private void download(String name, File dest, ProgressListener listener) throws IOException {
+    private void download(String name, File dest, ProgressListener listener, CancellationToken token) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(BASE + name + ".gz").openConnection();
         conn.setConnectTimeout(20000);
         conn.setReadTimeout(60000);
         File tmp = File.createTempFile(name, ".part", directory);
         try {
+            token.check();
             int code = conn.getResponseCode();
             if (code != 200) throw new IOException("Download " + name + ": HTTP " + code);
             long total = conn.getContentLengthLong();
@@ -78,8 +116,9 @@ public final class ModelManager {
                  GZIPInputStream gz = new GZIPInputStream(counted);
                  OutputStream out = new FileOutputStream(tmp)) {
                 byte[] buf = new byte[65536]; int n;
-                while ((n = gz.read(buf)) != -1) out.write(buf, 0, n);
+                while ((n = gz.read(buf)) != -1) { token.check(); out.write(buf, 0, n); }
             }
+            token.check();
             if (tmp.length() == 0 || !tmp.renameTo(dest)) throw new IOException("Cannot save " + name);
         } finally { tmp.delete(); conn.disconnect(); }
     }
