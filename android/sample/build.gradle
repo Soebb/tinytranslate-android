@@ -4,4 +4,10 @@ android {
  compileSdk 35
  defaultConfig { applicationId 'org.soebb.tinytranslate.sample'; minSdk 23; targetSdk 35; versionCode 1; versionName '0.1' }
 }
-dependencies { implementation 'io.github.soebb:tinytranslate-android:0.1.0' }
+dependencies {
+    if (providers.gradleProperty('useSourceModule').isPresent()) {
+        implementation project(':bridge')
+    } else {
+        implementation 'io.github.soebb:tinytranslate-android:0.1.0'
+    }
+}
