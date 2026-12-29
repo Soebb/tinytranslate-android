@@ -21,7 +21,7 @@ jobs:
           chmod 700 "$GNUPGHOME"
           trap 'gpgconf --kill all || true; rm -rf "$GNUPGHOME"' EXIT
           mkdir -p "$RUNNER_TEMP/key-output"
-          printf '%s' "$KEY_PASSWORD" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --quick-generate-key "TinyTranslate Android <tinytranslate-android@users.noreply.github.com>" rsa4096 sign 2y
+          printf '%s' "$KEY_PASSWORD" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --quick-generate-key "TinyTranslate Android <tinytranslate-android@users.noreply.github.com>" rsa4096 sign 0
           fingerprint=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="fpr" {print $10; exit}')
           test -n "$fingerprint"
           printf '%s' "$KEY_PASSWORD" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --export-secret-keys "$fingerprint" > "$RUNNER_TEMP/key-output/signing-key.asc"
