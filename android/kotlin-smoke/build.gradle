@@ -1,0 +1,14 @@
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android' version '2.0.21'
+}
+android {
+    namespace 'org.soebb.tinytranslate.kotlinsmoke'
+    compileSdk 35
+    defaultConfig { minSdk 23 }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    kotlinOptions { jvmTarget = '1.8' }
+}
+dependencies {
+    implementation 'io.github.soebb:tinytranslate-android:0.2.0'
+}
