@@ -56,4 +56,4 @@ Install Rust, Android SDK 35, NDK 27.2.12479018, CMake 3.22.1, JDK 17 and Gradle
 
 ### Test app
 
-The workflow also publishes `sample-debug.apk`. The sample expects the five extracted packs in the model directory shown in the app: core.ttpack, en.ttpack, en_in.ttpack, fa.ttpack, fa_out.ttpack. Copy the files into that directory (or enter another readable directory). Press Load, then Translate. The app is a basic English-to-Persian test, not a production model downloader.
+The workflow also publishes `sample-debug.apk`. The sample downloads the five English-to-Persian packs from this repository's android-library branch, decompresses them into the app's external files models directory, and loads them. Tap Download / load English → Persian, wait for download and loading, then tap Translate. Internet access is required for the first download. Existing nonempty files are reused; delete the models directory to force a fresh download. Interrupted downloads use .part files and are retried from the beginning. Gzip decompression checks the compressed stream CRC. The sample is experimental, not a production downloader.
