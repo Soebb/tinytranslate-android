@@ -37,10 +37,10 @@ jobs:
             cp "target/$target/release/libtinytranslate.a" "$dest/"
           done
       - name: Build AAR
-        run: gradle -p android :bridge:assembleRelease
+        run: gradle -p android :bridge:assembleRelease :sample:assembleDebug
       - name: Publish AAR
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="android-aar-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" android/bridge/build/outputs/aar/bridge-release.aar --target "$GITHUB_SHA" --title "Android AAR $tag" --notes "Android JNI library; model files are separate."
+          gh release create "$tag" android/bridge/build/outputs/aar/bridge-release.aar android/sample/build/outputs/apk/debug/sample-debug.apk --target "$GITHUB_SHA" --title "Android AAR $tag" --notes "Android JNI library; model files are separate."
