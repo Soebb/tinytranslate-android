@@ -15,7 +15,10 @@ public final class TinyTranslate implements Closeable {
     private static native byte[] translateNative(long handle, byte[] text, int beam, int controls, boolean html, float penalty, int maxTokens);
     private static native void closeNative(long handle);
     private static native void threadsNative(long handle, int threads);
-    private static native long streamNative(long handle, byte[] text, int beam, int controls, boolean html);
+    private static native long streamNative(long handle, byte[] text, int beam, int controls, boolean html, float penalty, int maxTokens);
+    private static native long tokenCountNative(long stream);
+    private static native int versionNative();
+    public static int nativeVersion() { return versionNative(); }
     private static native byte[] nextNative(long stream);
     private static native void freeStreamNative(long stream);
 
@@ -63,12 +66,14 @@ public final class TinyTranslate implements Closeable {
         if (result == null) throw new IllegalStateException("Translation failed");
         return new String(result, StandardCharsets.UTF_8);
     }
-    /** Streaming uses upstream defaults for length penalty and token budget. */
-    public synchronized Stream stream(String text, int beam, int controls, boolean html) {
-        if (text == null) throw new NullPointerException("text");
-        TranslationOptions opts = new TranslationOptions.Builder().beamSize(beam).controls(controls).html(html).build();
+    public Stream stream(String text, int beam, int controls, boolean html) {
+        return stream(text, new TranslationOptions.Builder().beamSize(beam).controls(controls).html(html).build());
+    }
+    /** Stream with the same options as translate. */
+    public synchronized Stream stream(String text, TranslationOptions opts) {
+        if (text == null || opts == null) throw new NullPointerException();
         ready();
-        long s = streamNative(handle, text.getBytes(StandardCharsets.UTF_8), opts.beam, opts.controls, opts.html);
+        long s = streamNative(handle, text.getBytes(StandardCharsets.UTF_8), opts.beam, opts.controls, opts.html, opts.lengthPenalty, opts.maxTokensPerChunk);
         if (s == 0) throw new IllegalStateException("Could not start stream");
         active = new Stream(s);
         return active;
@@ -77,6 +82,10 @@ public final class TinyTranslate implements Closeable {
     public final class Stream implements Closeable {
         private long stream;
         private Stream(long s) { stream = s; }
+        /** Number of generated tokens so far. */
+        public long tokenCount() {
+            synchronized (TinyTranslate.this) { return stream == 0 ? 0 : tokenCountNative(stream); }
+        }
         public String next() {
             synchronized (TinyTranslate.this) {
                 if (stream == 0) return null;
