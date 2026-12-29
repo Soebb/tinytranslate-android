@@ -34,11 +34,29 @@ try (TinyTranslate translator = models.open(source, target)) {
 
 `ModelManager.supportedLanguages()` lists supported tags. Close translators before deleting packs. Use `installedBytes()`, `deleteLanguage()` and `deleteCore()` to manage storage. A `CancellationToken` can cancel a download cooperatively.
 
-For per-request options, use `TranslationOptions.Builder`. See `include/tinytranslate.h` for native controls. The Android wrapper currently supports plain text.
+### Translation speed and quality
+
+The beam size controls the speed/quality trade-off. It is not a time or rate setting.
+
+- `1`: greedy decoding, generally fastest.
+- `2`: faster beam search than the default; useful on slower devices.
+- `4`: default beam size.
+- `3–8`: larger beams generally require more computation; quality gains are not guaranteed. `0` selects the default.
+
+```java
+import org.soebb.tinytranslate.TranslationOptions;
+
+TranslationOptions options = new TranslationOptions.Builder()
+    .beamSize(2)
+    .build();
+String result = translator.translate("Hello world", options);
+```
+
+Other per-request options include `lengthPenalty`, `maxTokensPerChunk` and `controls`. See `TranslationOptions` and `include/tinytranslate.h` for details. The Android wrapper currently supports plain text.
 
 ## Build and publish
 
-- **Android library** builds the Rust native libraries and AAR on pushes to `master`. Run manually to create a GitHub Release; enable `publish_central` and provide a new version to upload a signed deployment for approval in the Central Portal.
+- **Android library** builds the Rust native libraries and AAR on pushes to `android-library`. Run manually to create a GitHub Release; enable `publish_central` and provide a new version to upload a signed deployment for approval in the Central Portal.
 - **Maven Central smoke test** builds the sample using the published dependency. Run manually from Actions.
 
 The build uses JDK 17, Gradle 8.9, Android SDK 35, NDK 27.2.12479018 and CMake 3.22.1. See the workflows for build commands.
