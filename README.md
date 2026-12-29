@@ -54,6 +54,34 @@ String result = translator.translate("Hello world", options);
 
 Other per-request options include `lengthPenalty`, `maxTokensPerChunk` and `controls`. See `TranslationOptions` and `include/tinytranslate.h` for details. The Android wrapper currently supports plain text.
 
+## Use the source module
+
+Alternatively, clone this repository alongside your Android project and build the native libraries first. On Linux, macOS or WSL, install Rust (rustup), Android NDK 27.2.12479018 and set `ANDROID_NDK_HOME` to the NDK directory, then run from the cloned repository:
+
+```bash
+bash scripts/build-android-native.sh
+```
+
+In the consuming project's `settings.gradle.kts`:
+
+```kotlin
+include(":tinytranslate-android")
+project(":tinytranslate-android").projectDir =
+    file("../tinytranslate-android/android/bridge")
+```
+
+In the app's `build.gradle.kts`:
+
+```kotlin
+dependencies {
+    implementation(project(":tinytranslate-android"))
+}
+```
+
+The host project needs the Android library Gradle plugin, Android SDK 35, NDK 27.2.12479018 and CMake 3.22.1. The native build script produces static libraries for arm64-v8a, armeabi-v7a and x86_64. Model files are still downloaded separately. The source module is an alternative to Maven Central, not an additional dependency.
+
+The **Source module smoke test** workflow builds the native libraries and sample using the local module. The default sample continues to use Maven Central.
+
 ## Build and publish
 
 - **Android library** builds the Rust native libraries and AAR on pushes to `android-library`. Run manually to create a GitHub Release; enable `publish_central` and provide a new version to upload a signed deployment for approval in the Central Portal.
