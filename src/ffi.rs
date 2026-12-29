@@ -298,6 +298,21 @@ pub unsafe extern "C" fn tinytranslate_translate(
     ctrl_mask: u16,
     out_len: *mut usize,
 ) -> *mut c_char {
+    tinytranslate_translate_options(tr, text, text_len, is_html, beam, ctrl_mask, DEFAULT_LENGTH_PENALTY, 0, out_len)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn tinytranslate_translate_options(
+    tr: *const CTranslator,
+    text: *const c_char,
+    text_len: usize,
+    is_html: i32,
+    beam: u32,
+    ctrl_mask: u16,
+    length_penalty: f32,
+    max_tokens_per_chunk: usize,
+    out_len: *mut usize,
+) -> *mut c_char {
     guard_ffi(core::ptr::null_mut(), || {
         let Some(tr) = tr.as_ref().map(|h| h.0.as_ref()) else {
             return core::ptr::null_mut();
@@ -318,8 +333,8 @@ pub unsafe extern "C" fn tinytranslate_translate(
         let opt = TranslateOptions {
             is_html: is_html != 0,
             beam: if beam == 0 { DEFAULT_BEAM } else { (beam as usize).min(8) },
-            length_penalty: DEFAULT_LENGTH_PENALTY,
-            max_tokens_per_chunk: 0,
+            length_penalty: if length_penalty.is_finite() && length_penalty >= 0.0 { length_penalty } else { DEFAULT_LENGTH_PENALTY },
+            max_tokens_per_chunk,
             ctrl_mask,
         };
         let res = tr.translate_with_options(s, opt);
