@@ -3,31 +3,97 @@ package org.soebb.tinytranslate;
 import java.nio.charset.StandardCharsets;
 import java.io.Closeable;
 
-/** Offline translator. Load on a worker thread; close when finished. */
+/** Offline translator. Load and translate on a worker thread. */
 public final class TinyTranslate implements Closeable {
     static { System.loadLibrary("tinytranslate_jni"); }
     private long handle;
+    private Stream active;
     private static native long openNative(String core, String src, String srcIn, String dst, String dstOut);
+    private static native long openSharedNative(long core, String src, String srcIn, String dst, String dstOut);
+    private static native long coreNative(String path);
+    private static native void freeCoreNative(long core);
     private static native byte[] translateNative(long handle, byte[] text, int beam, int controls, boolean html, float penalty, int maxTokens);
     private static native void closeNative(long handle);
+    private static native void threadsNative(long handle, int threads);
+    private static native long streamNative(long handle, byte[] text, int beam, int controls, boolean html);
+    private static native byte[] nextNative(long stream);
+    private static native void freeStreamNative(long stream);
+
+    /** Explicitly shared core. Translators retain their own native reference. */
+    public static final class Core implements Closeable {
+        private long handle;
+        public Core(String path) {
+            if (path == null) throw new NullPointerException("path");
+            handle = coreNative(path);
+            if (handle == 0) throw new IllegalStateException("Could not load core");
+        }
+        private synchronized long open(String src, String srcIn, String dst, String dstOut) {
+            if (handle == 0) throw new IllegalStateException("Core is closed");
+            return openSharedNative(handle, src, srcIn, dst, dstOut);
+        }
+        public synchronized void close() {
+            if (handle != 0) { freeCoreNative(handle); handle = 0; }
+        }
+    }
     public TinyTranslate(String core, String src, String srcIn, String dst, String dstOut) {
         handle = openNative(core, src, srcIn, dst, dstOut);
         if (handle == 0) throw new IllegalStateException("Could not load translator");
+    }
+    public TinyTranslate(Core core, String src, String srcIn, String dst, String dstOut) {
+        if (core == null) throw new NullPointerException("core");
+        handle = core.open(src, srcIn, dst, dstOut);
+        if (handle == 0) throw new IllegalStateException("Could not load translator");
+    }
+    private void ready() {
+        if (handle == 0) throw new IllegalStateException("Translator is closed");
+        if (active != null) throw new IllegalStateException("Close active stream first");
+    }
+    public synchronized void setThreads(int threads) {
+        if (threads < 0) throw new IllegalArgumentException("negative thread count");
+        ready(); threadsNative(handle, threads);
     }
     public synchronized String translate(String text, int beam, int controls) {
         return translate(text, new TranslationOptions.Builder().beamSize(beam).controls(controls).build());
     }
     public String translate(String text) { return translate(text, TranslationOptions.DEFAULT); }
     public synchronized String translate(String text, TranslationOptions options) {
-        if (options == null) throw new NullPointerException("options");
-        if (handle == 0) throw new IllegalStateException("Translator is closed");
-        if (text == null) throw new NullPointerException("text");
-        
+        if (options == null || text == null) throw new NullPointerException();
+        ready();
         byte[] result = translateNative(handle, text.getBytes(StandardCharsets.UTF_8), options.beam, options.controls, options.html, options.lengthPenalty, options.maxTokensPerChunk);
         if (result == null) throw new IllegalStateException("Translation failed");
         return new String(result, StandardCharsets.UTF_8);
     }
+    /** Streaming uses upstream defaults for length penalty and token budget. */
+    public synchronized Stream stream(String text, int beam, int controls, boolean html) {
+        if (text == null) throw new NullPointerException("text");
+        TranslationOptions opts = new TranslationOptions.Builder().beamSize(beam).controls(controls).html(html).build();
+        ready();
+        long s = streamNative(handle, text.getBytes(StandardCharsets.UTF_8), opts.beam, opts.controls, opts.html);
+        if (s == 0) throw new IllegalStateException("Could not start stream");
+        active = new Stream(s);
+        return active;
+    }
+    /** Cumulative text, not deltas. Null indicates completion. Close even on early exit. */
+    public final class Stream implements Closeable {
+        private long stream;
+        private Stream(long s) { stream = s; }
+        public String next() {
+            synchronized (TinyTranslate.this) {
+                if (stream == 0) return null;
+                byte[] result = nextNative(stream);
+                if (result == null) { close(); return null; }
+                return new String(result, StandardCharsets.UTF_8);
+            }
+        }
+        public void close() {
+            synchronized (TinyTranslate.this) {
+                if (stream != 0) { freeStreamNative(stream); stream = 0; }
+                if (active == this) active = null;
+            }
+        }
+    }
     public synchronized void close() {
+        if (active != null) active.close();
         if (handle != 0) { closeNative(handle); handle = 0; }
     }
 }
