@@ -1,2 +1,24 @@
+# Rust
 /target/
 /web/wasm/target/
+
+# Gradle
+.gradle/
+**/build/
+
+# Android local configuration
+local.properties
+
+# Android native build outputs
+.cxx/
+.externalNativeBuild/
+/android/bridge/src/main/cpp/libs/
+
+# IDE
+.idea/
+*.iml
+
+# Generated packages and build outputs
+*.apk
+*.aab
+*.aar
