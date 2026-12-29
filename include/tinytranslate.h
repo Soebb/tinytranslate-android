@@ -74,6 +74,12 @@ char *tinytranslate_translate(const tinytranslate_translator *tr,
                               const char *text, size_t text_len,
                               int is_html, uint32_t beam, uint16_t ctrl_mask,
                               size_t *out_len);
+/* Extended translation options; length_penalty < 0 or non-finite uses 0.6.
+ * max_tokens_per_chunk = 0 selects automatic budget. */
+char *tinytranslate_translate_options(const tinytranslate_translator *tr,
+    const char *text, size_t text_len, int is_html, uint32_t beam,
+    uint16_t ctrl_mask, float length_penalty, size_t max_tokens_per_chunk,
+    size_t *out_len);
 void tinytranslate_string_free(char *s);
 
 /* Streaming translation (returns cumulative UTF-8 text per decode step / chunk until NULL).
