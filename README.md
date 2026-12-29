@@ -60,7 +60,22 @@ try (TinyTranslate translator = models.open(source, target)) {
 }
 ```
 
-`ModelManager.supportedLanguages()` returns supported tags and aliases from the model catalog. Tags are case-insensitive. Only the core and the packs needed for the requested direction are downloaded. The default directory is the app's private `files/tinytranslate/models`; use `new ModelManager(File)` for a custom directory. Existing nonempty files are reused; this check does not verify their contents. Gzip extraction checks the stream CRC. Interrupted downloads are discarded and retried from the beginning. Delete damaged packs before retrying. Call download and open on a worker thread; dispatch UI updates to the main thread. The caller must close the translator.
+`ModelManager.supportedLanguages()` returns supported tags and aliases from the model catalog. Tags are case-insensitive. Only the core and the packs needed for the requested direction are downloaded. The default directory is the app's private `files/tinytranslate/models`; use `new ModelManager(File)` for a custom directory. Existing nonempty files are reused; this check does not verify their contents. Gzip extraction checks the stream CRC. Interrupted downloads are discarded and retried from the beginning. Delete damaged packs before retrying.
+
+### Storage and cancellation
+
+`models.installedBytes()` returns the total size in bytes of installed .ttpack files (not partial downloads). `models.deleteLanguage("fa")` removes that language's shared packs for both directions; `models.deleteCore()` removes the shared core. Close all translators before deleting packs. Deletion is synchronized with downloads on the same ModelManager instance; use one manager per directory and coordinate access across instances.
+
+For cancellable downloads, create a token for each request and keep it where the UI can access it:
+
+```java
+ModelManager.CancellationToken token = new ModelManager.CancellationToken();
+// Worker thread:
+models.download("en", "fa", (file, percent) -> { /* update UI via main thread */ }, token);
+// From another thread, to cancel: token.cancel();
+```
+
+Cancellation throws `InterruptedIOException` on the worker thread and removes the current partial file. Previously completed packs remain installed. Cancellation is cooperative: a blocking network read may wait until its timeout. Catch `IOException` and check `token.isCancelled()` to distinguish cancellation. The token cannot be reused after cancellation. Call download and open on a worker thread; dispatch UI updates to the main thread. The caller must close the translator.
 
 The low-level `TinyTranslate` constructor still accepts five explicit paths (core, source, source input, destination, destination output). Beam 1 is greedy, 2 is faster beam search, 4 is the default quality setting (0 selects default). Controls are the bitmask described in include/tinytranslate.h. The wrapper currently supports plain text, not streaming or HTML.
 
