@@ -1,4 +1,7 @@
-plugins { id 'com.android.library' }
+plugins {
+    id 'com.android.library'
+    id 'maven-publish'
+}
 android {
     namespace 'org.soebb.tinytranslate'
     compileSdk 35
@@ -10,4 +13,30 @@ android {
     }
     externalNativeBuild { cmake { path file('src/main/cpp/CMakeLists.txt'); version '3.22.1' } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+
+android {
+    publishing { singleVariant('release') }
+}
+group = 'org.soebb'
+version = providers.gradleProperty('publishVersion').getOrElse('0.1.0-local')
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                from components.release
+                artifactId = 'tinytranslate-android'
+            }
+        }
+        repositories {
+            maven {
+                name = 'GitHubPackages'
+                url = uri('https://maven.pkg.github.com/Soebb/tinytranslate-android')
+                credentials {
+                    username = System.getenv('GITHUB_ACTOR')
+                    password = System.getenv('GITHUB_TOKEN')
+                }
+            }
+        }
+    }
 }
