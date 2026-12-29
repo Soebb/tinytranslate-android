@@ -1,6 +1,10 @@
 #include <jni.h>
 #include <cstdint>
 #include <cstring>
+#include <thread>
+#include <vector>
+#include <atomic>
+#include <algorithm>
 #include "tinytranslate.h"
 
 struct Session { tinytranslate_translator *tr; };
@@ -133,4 +137,21 @@ Java_org_soebb_tinytranslate_TinyTranslate_tokenCountNative(JNIEnv*,jclass,jlong
 extern "C" JNIEXPORT jint JNICALL
 Java_org_soebb_tinytranslate_TinyTranslate_versionNative(JNIEnv*,jclass) {
     return static_cast<jint>(tinytranslate_version());
+}
+
+// Optional host-native parallel-for scheduler. All tasks finish before return.
+static void parallelFor(void* user, size_t n, tinytranslate_task task, void* ctx) {
+    const size_t count=std::min(n, static_cast<size_t>(reinterpret_cast<uintptr_t>(user)));
+    if(count<=1) { for(size_t i=0;i<n;i++) task(ctx,i); return; }
+    std::atomic<size_t> next{0};
+    auto work=[&]() { for(;;) { size_t i=next.fetch_add(1); if(i>=n) break; task(ctx,i); } };
+    std::vector<std::thread> workers;
+    for(size_t i=1;i<count;i++) workers.emplace_back(work);
+    work();
+    for(auto& t:workers) t.join();
+}
+extern "C" JNIEXPORT void JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_parallelNative(JNIEnv*,jclass,jlong handle,jint threads) {
+    auto* s=reinterpret_cast<Session*>(handle);
+    if(s) tinytranslate_set_parallel_for(s->tr,parallelFor,reinterpret_cast<void*>(static_cast<uintptr_t>(threads)),static_cast<uint32_t>(threads));
 }
