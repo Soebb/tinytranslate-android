@@ -11,7 +11,7 @@ on:
         type: string
         default: '0.1.0'
   push:
-    branches: [master]
+    branches: [android-library]
 permissions:
   contents: write
   packages: write
