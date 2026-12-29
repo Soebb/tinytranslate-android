@@ -2,9 +2,10 @@ name: Android library
 on:
   workflow_dispatch:
   push:
-    branches: [android-library]
+    branches: [android-library, android-maven-publishing]
 permissions:
   contents: write
+  packages: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,6 +42,10 @@ jobs:
           done
       - name: Build AAR
         run: gradle -p android :bridge:assembleRelease
+      - name: Publish Maven package
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: gradle -p android :bridge:publishReleasePublicationToGitHubPackagesRepository -PpublishVersion="0.1.${GITHUB_RUN_NUMBER}"
       - name: Publish AAR
         env:
           GH_TOKEN: ${{ github.token }}
