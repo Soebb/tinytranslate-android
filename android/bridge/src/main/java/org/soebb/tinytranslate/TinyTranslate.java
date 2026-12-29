@@ -14,6 +14,21 @@ public final class TinyTranslate implements Closeable {
     private static native void freeCoreNative(long core);
     private static native byte[] translateNative(long handle, byte[] text, int beam, int controls, boolean html, float penalty, int maxTokens);
     private static native void closeNative(long handle);
+    private static native int[] idsNative(long handle, int[] ids, int beam, int maxTokens, int controls);
+    private static native String langNative(long handle, boolean target);
+    public synchronized String sourceLanguage() { ready(); return langNative(handle, false); }
+    public synchronized String targetLanguage() { ready(); return langNative(handle, true); }
+    /** Low-level API: source tokenizer IDs including required special tokens; returns target IDs.
+     * Input must fit the model and contain valid IDs. maxTokens is the output limit. */
+    public synchronized int[] translateIds(int[] ids, int beam, int maxTokens, int controls) {
+        if (ids == null) throw new NullPointerException("ids");
+        if (ids.length == 0 || maxTokens < 1 || maxTokens > 512) throw new IllegalArgumentException("invalid token input or output limit");
+        TranslationOptions opts = new TranslationOptions.Builder().beamSize(beam).controls(controls).build();
+        ready();
+        int[] result = idsNative(handle, ids, opts.beam, maxTokens, opts.controls);
+        if (result == null) throw new IllegalArgumentException("invalid source token IDs or model length");
+        return result;
+    }
     private static native void parallelNative(long handle, int threads);
     /** Select the host-native synchronous parallel-for scheduler (1..16 workers). */
     public synchronized void useNativeParallelFor(int threads) {
