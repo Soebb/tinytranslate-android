@@ -32,14 +32,14 @@ Java_org_soebb_tinytranslate_TinyTranslate_openNative(JNIEnv* env, jclass, jstri
     return reinterpret_cast<jlong>(new Session{tr});
 }
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_org_soebb_tinytranslate_TinyTranslate_translateNative(JNIEnv* env,jclass,jlong handle,jbyteArray input,jint beam,jint controls) {
+Java_org_soebb_tinytranslate_TinyTranslate_translateNative(JNIEnv* env,jclass,jlong handle,jbyteArray input,jint beam,jint controls,jboolean html,jfloat penalty,jint maxTokens) {
     auto* s=reinterpret_cast<Session*>(handle);
     if(!s || !input) return nullptr;
     jsize n=env->GetArrayLength(input);
     jbyte* bytes=env->GetByteArrayElements(input,nullptr);
     if(!bytes) return nullptr;
     size_t len=0;
-    char* out=tinytranslate_translate(s->tr,reinterpret_cast<const char*>(bytes),n,0,beam,static_cast<uint16_t>(controls),&len);
+    char* out=tinytranslate_translate_options(s->tr,reinterpret_cast<const char*>(bytes),n,html ? 1 : 0,beam,static_cast<uint16_t>(controls),penalty,static_cast<size_t>(maxTokens),&len);
     env->ReleaseByteArrayElements(input,bytes,JNI_ABORT);
     if(!out) return nullptr;
     jbyteArray result=nullptr;
