@@ -17,7 +17,7 @@ android {
 
 mavenPublishing {
     coordinates('io.github.soebb', 'tinytranslate-android',
-        providers.gradleProperty('publishVersion').getOrElse('0.1.0'))
+        providers.gradleProperty('publishVersion').getOrElse('0.2.0'))
     publishToMavenCentral()
     signAllPublications()
     pom {
