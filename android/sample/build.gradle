@@ -8,6 +8,6 @@ dependencies {
     if (providers.gradleProperty('useSourceModule').isPresent()) {
         implementation project(':bridge')
     } else {
-        implementation 'io.github.soebb:tinytranslate-android:0.1.0'
+        implementation 'io.github.soebb:tinytranslate-android:0.2.0'
     }
 }
