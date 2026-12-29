@@ -40,20 +40,31 @@ The `android-library` branch adds a Java/JNI wrapper around the existing Rust C 
 
 ### Usage
 
-Copy the AAR into your app's `libs/` directory and add `implementation(files("libs/bridge-release.aar"))` to the app dependencies. Extract the uncompressed model packs into app-accessible storage first. For English to Persian, pass the paths to core, English language, English input, Persian language and Persian output packs, respectively:
+Copy the AAR into your app's `libs/` directory and add `implementation(files("libs/bridge-release.aar"))` to the app dependencies. Models are downloaded separately. The AAR declares INTERNET permission.
+
+Run this on a worker thread (not the UI thread):
 
 ```java
-try (TinyTranslate translator = new TinyTranslate(corePath, enPath, enInPath, faPath, faOutPath)) {
+import org.soebb.tinytranslate.ModelManager;
+import org.soebb.tinytranslate.TinyTranslate;
+
+ModelManager models = new ModelManager(context);
+models.downloadEnglishPersian((file, percent) -> {
+    // Called on the worker thread; percent is -1 if unknown.
+});
+try (TinyTranslate translator = models.openEnglishPersian()) {
     String result = translator.translate("Hello world", 2, 0);
 }
 ```
 
-Import `org.soebb.tinytranslate.TinyTranslate`. Run model loading and translation on a worker thread. Beam 1 is greedy, 2 is faster beam search, 4 is the default quality setting (0 selects default). Controls are the bitmask described in include/tinytranslate.h. The wrapper currently supports plain text, not streaming or HTML. Close the translator when finished. Do not share a closed instance.
+The default directory is the app's private files directory under `tinytranslate/models`. Use `new ModelManager(File)` for a custom directory. `isEnglishPersianInstalled()` checks that all five files exist and are nonempty; it does not verify their contents. Downloading skips existing nonempty files. Gzip extraction checks the stream CRC; interrupted downloads are discarded and retried from the beginning. Delete damaged packs before retrying. Progress callbacks run on the calling thread; dispatch UI updates to the main thread. The caller must close the translator.
+
+The low-level `TinyTranslate` constructor still accepts five explicit paths (core, source, source input, destination, destination output). Beam 1 is greedy, 2 is faster beam search, 4 is the default quality setting (0 selects default). Controls are the bitmask described in include/tinytranslate.h. The wrapper currently supports plain text, not streaming or HTML.
 
 ### Build
 
-Install Rust, Android SDK 35, NDK 27.2.12479018, CMake 3.22.1, JDK 17 and Gradle 8.9. The workflow builds Rust static libraries for each ABI before invoking Gradle. See .github/workflows/android-library.yml for the exact commands. Model packs must be downloaded and extracted separately. Android integration is experimental; device testing is required.
+Install Rust, Android SDK 35, NDK 27.2.12479018, CMake 3.22.1, JDK 17 and Gradle 8.9. The workflow builds Rust static libraries for each ABI before invoking Gradle. See .github/workflows/android-library.yml for the exact commands. Model packs are downloaded separately by ModelManager. Android integration is experimental; device testing is required.
 
 ### Test app
 
-The workflow also publishes `sample-debug.apk`. The sample downloads the five English-to-Persian packs from this repository's android-library branch, decompresses them into the app's external files models directory, and loads them. Tap Download / load English → Persian, wait for download and loading, then tap Translate. Internet access is required for the first download. Existing nonempty files are reused; delete the models directory to force a fresh download. Interrupted downloads use .part files and are retried from the beginning. Gzip decompression checks the compressed stream CRC. The sample is experimental, not a production downloader.
+The workflow also publishes `sample-debug.apk`. The sample uses ModelManager to download and load the five English-to-Persian packs from this repository's android-library branch. Its editable path defaults to the app's external files models directory. Tap Download / load English → Persian, wait for download and loading, then tap Translate. Internet access is required for the first download. Existing nonempty files are reused; delete the models directory to force a fresh download. Interrupted downloads use .part files and are retried from the beginning. Gzip decompression checks the compressed stream CRC. The sample is experimental, not a production downloader.
