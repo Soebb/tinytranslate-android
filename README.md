@@ -75,7 +75,7 @@ Core is loaded once and shared by translators through Rust reference counting. T
 
 For Telegram-style HTML use `new TranslationOptions.Builder().html(true).build()` with translate, or pass true to stream. The Rust codec handles supported tags, emoji and links; this is not a general HTML parser or sanitizer. For host-managed links use the upstream numeric placeholder convention, e.g. `<a href="123" />` or `<a href="123">label</a>`, and restore the corresponding URL in the host. Upstream limits each chunk to 16 standalone and 16 labeled links, and 32 emoji slots. Do not treat translated HTML as trusted web content.
 
-`setThreads` configures the native translator; zero selects the native default. Set it before starting a stream. The C API's custom parallel-for callback is not exposed to Java; the Rust native thread pool is used. Raw token-ID inference and Rust internal APIs are not part of this Java API.
+`setThreads` configures the native translator; the native implementation clamps the count to 1–16 (so zero selects one thread). Set it before starting a stream. The C API's custom parallel-for callback is not exposed to Java; the Rust native thread pool is used. Raw token-ID inference and Rust internal APIs are not part of this Java API.
 
 ## Use the source module
 
