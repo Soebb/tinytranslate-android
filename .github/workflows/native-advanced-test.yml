@@ -1,0 +1,36 @@
+name: Native advanced API test
+on:
+  push:
+    branches: [native-advanced-api]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust tests
+        run: cargo test --features c-api
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Install Android tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Build native libraries
+        run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" bash scripts/build-android-native.sh
+      - name: Build library and runnable sample
+        run: |
+          gradle -p android :bridge:assembleRelease :sample:assembleDebug -PuseSourceModule
+      - name: Publish test APK and AAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="native-advanced-test-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" android/sample/build/outputs/apk/debug/sample-debug.apk android/bridge/build/outputs/aar/bridge-release.aar --target "$GITHUB_SHA" --title "Native advanced test $tag" --notes "Test build; models downloaded separately. Not a Maven release."
