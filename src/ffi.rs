@@ -483,6 +483,9 @@ pub unsafe extern "C" fn tinytranslate_ids(
         *out_len = 0;
         let Some(tr) = tr.as_ref() else { return core::ptr::null_mut(); };
         let input = core::slice::from_raw_parts(ids, len);
+        if input.is_empty() || input.len() > tr.0.enc.cfg.max_len || input.iter().any(|&id| id as usize >= tr.0.enc.tokenizer.vocab_size()) {
+            return core::ptr::null_mut();
+        }
         let result = tr.0.translate_ids(input, if beam == 0 { DEFAULT_BEAM } else { (beam as usize).min(8) }, max_new_tokens, controls).into_boxed_slice();
         *out_len = result.len();
         Box::into_raw(result) as *mut u32
@@ -493,4 +496,14 @@ pub unsafe extern "C" fn tinytranslate_ids_free(ids: *mut u32, len: usize) {
     guard_ffi((), || {
         if !ids.is_null() { drop(Box::from_raw(core::ptr::slice_from_raw_parts_mut(ids, len))); }
     });
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn tinytranslate_lang(tr: *const CTranslator, target: i32, out: *mut c_char, cap: usize) -> usize {
+    guard_ffi(0, || {
+        let Some(tr) = tr.as_ref() else { return 0; };
+        let lang = if target != 0 { tr.0.tgt_lang() } else { tr.0.src_lang() };
+        write_err(out, cap, lang);
+        lang.len()
+    })
 }
