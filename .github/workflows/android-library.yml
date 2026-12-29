@@ -1,10 +1,20 @@
 name: Android library
 on:
   workflow_dispatch:
+    inputs:
+      publish_central:
+        description: 'Upload signed release to Maven Central for manual approval'
+        type: boolean
+        default: false
+      version:
+        description: 'Release version (must be new)'
+        type: string
+        default: '0.1.0'
   push:
-    branches: [android-library]
+    branches: [master]
 permissions:
   contents: write
+  packages: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,7 +51,23 @@ jobs:
           done
       - name: Build AAR
         run: gradle -p android :bridge:assembleRelease
+      - name: Upload signed Maven Central deployment
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_central
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version"; exit 1; }
+          for name in ORG_GRADLE_PROJECT_mavenCentralUsername ORG_GRADLE_PROJECT_mavenCentralPassword ORG_GRADLE_PROJECT_signingInMemoryKey; do
+            test -n "${!name}" || { echo "Missing required secret: $name"; exit 1; }
+          done
+          gradle -p android :bridge:publishToMavenCentral -PpublishVersion="$RELEASE_VERSION"
       - name: Publish AAR
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
