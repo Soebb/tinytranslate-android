@@ -39,7 +39,7 @@ Java_org_soebb_tinytranslate_TinyTranslate_translateNative(JNIEnv* env,jclass,jl
     jbyte* bytes=env->GetByteArrayElements(input,nullptr);
     if(!bytes) return nullptr;
     size_t len=0;
-    char* out=tinytranslate_translate_options(s->tr,reinterpret_cast<const char*>(bytes),n,html ? 1 : 0,beam,static_cast<uint16_t>(controls),penalty,static_cast<size_t>(maxTokens),&len);
+    char* out=tinytranslate_translate_options(s->tr,n ? reinterpret_cast<const char*>(bytes) : "",n,html ? 1 : 0,beam,static_cast<uint16_t>(controls),penalty,static_cast<size_t>(maxTokens),&len);
     env->ReleaseByteArrayElements(input,bytes,JNI_ABORT);
     if(!out) return nullptr;
     jbyteArray result=nullptr;
@@ -105,7 +105,7 @@ Java_org_soebb_tinytranslate_TinyTranslate_streamNative(JNIEnv* env,jclass,jlong
     jsize n=env->GetArrayLength(input);
     jbyte* bytes=env->GetByteArrayElements(input,nullptr);
     if(!bytes) return 0;
-    auto* stream=tinytranslate_stream_new(s->tr,reinterpret_cast<const char*>(bytes),n,html?1:0,beam,static_cast<uint16_t>(controls));
+    auto* stream=tinytranslate_stream_new(s->tr,n ? reinterpret_cast<const char*>(bytes) : "",n,html?1:0,beam,static_cast<uint16_t>(controls));
     env->ReleaseByteArrayElements(input,bytes,JNI_ABORT);
     return reinterpret_cast<jlong>(stream);
 }
