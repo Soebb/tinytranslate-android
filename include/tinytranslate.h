@@ -90,6 +90,12 @@ void tinytranslate_string_free(char *s);
 tinytranslate_stream *tinytranslate_stream_new(const tinytranslate_translator *tr,
                                                const char *text, size_t text_len,
                                                int is_html, uint32_t beam, uint16_t ctrl_mask);
+/* Extended streaming options; same semantics as translate_options. */
+tinytranslate_stream *tinytranslate_stream_new_options(const tinytranslate_translator *tr,
+    const char *text, size_t text_len, int is_html, uint32_t beam, uint16_t ctrl_mask,
+    float length_penalty, size_t max_tokens_per_chunk);
+/* Number of decoded tokens so far. */
+size_t tinytranslate_stream_token_count(const tinytranslate_stream *s);
 const char *tinytranslate_stream_next(tinytranslate_stream *s);
 void tinytranslate_stream_free(tinytranslate_stream *s);
 
