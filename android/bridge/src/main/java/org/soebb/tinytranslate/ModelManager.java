@@ -12,7 +12,6 @@ public final class ModelManager {
         void onProgress(String file, int percent);
     }
     private static final String BASE = "https://raw.githubusercontent.com/Soebb/tinytranslate-android/android-library/models/";
-    private static final String[] EN_FA = {"core.ttpack","en.ttpack","en_in.ttpack","fa.ttpack","fa_out.ttpack"};
     private final File directory;
 
     public ModelManager(Context context) {
@@ -23,22 +22,38 @@ public final class ModelManager {
         this.directory = directory;
     }
     public File getDirectory() { return directory; }
-    public boolean isEnglishPersianInstalled() {
-        for (String name : EN_FA) {
+    /** Supported language tags, including aliases. */
+    public static java.util.Set<String> supportedLanguages() { return LanguageCatalog.codes(); }
+    private String[] files(String source, String target) {
+        String src = LanguageCatalog.resolve(source), dst = LanguageCatalog.resolve(target);
+        return new String[]{"core.ttpack", src+".ttpack", src+"_in.ttpack", dst+".ttpack", dst+"_out.ttpack"};
+    }
+    public boolean isInstalled(String source, String target) {
+        for (String name : files(source, target)) {
             File f = new File(directory, name);
             if (!f.isFile() || f.length() == 0) return false;
         }
         return true;
     }
-    /** Downloads missing files; progress is delivered on the calling thread. */
-    public synchronized void downloadEnglishPersian(ProgressListener listener) throws IOException {
+    /** Downloads only missing packs for the requested direction. Worker thread only. */
+    public synchronized void download(String source, String target, ProgressListener listener) throws IOException {
+        String[] names = files(source, target);
         if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Cannot create " + directory);
-        for (String name : EN_FA) {
+        for (String name : names) {
             File dest = new File(directory, name);
             if (dest.isFile() && dest.length() > 0) continue;
             download(name, dest, listener);
         }
     }
+    public TinyTranslate open(String source, String target) {
+        String[] names = files(source, target);
+        if (!isInstalled(source, target)) throw new IllegalStateException("Models are not installed");
+        return new TinyTranslate(path(names[0]), path(names[1]), path(names[2]), path(names[3]), path(names[4]));
+    }
+    public boolean isEnglishPersianInstalled() { return isInstalled("en", "fa"); }
+    public void downloadEnglishPersian(ProgressListener listener) throws IOException { download("en", "fa", listener); }
+    public TinyTranslate openEnglishPersian() { return open("en", "fa"); }
+    private String path(String name) { return new File(directory, name).getAbsolutePath(); }
     private void download(String name, File dest, ProgressListener listener) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(BASE + name + ".gz").openConnection();
         conn.setConnectTimeout(20000);
@@ -68,10 +83,5 @@ public final class ModelManager {
             if (tmp.length() == 0 || !tmp.renameTo(dest)) throw new IOException("Cannot save " + name);
         } finally { tmp.delete(); conn.disconnect(); }
     }
-    /** Opens already installed models; caller owns and must close the translator. */
-    public TinyTranslate openEnglishPersian() {
-        if (!isEnglishPersianInstalled()) throw new IllegalStateException("Models are not installed");
-        return new TinyTranslate(path(0), path(1), path(2), path(3), path(4));
-    }
-    private String path(int i) { return new File(directory, EN_FA[i]).getAbsolutePath(); }
+
 }
