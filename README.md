@@ -33,3 +33,23 @@ Models and datasets used throughout training:
 - [Tencent Hy-MT3](https://huggingface.co/tencent/Hy-MT3-30B-A3B-FP8), [Qwen3.8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8)
 - [FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb), [FineWeb2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2), [HPLT](https://huggingface.co/datasets/HPLT/HPLT2.0_cleaned), [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia)
 - [Aya](https://huggingface.co/datasets/CohereForAI/aya_dataset), [OpenAssistant](https://huggingface.co/datasets/OpenAssistant/oasst2)
+
+## Android library (experimental)
+
+The `android-library` branch adds a Java/JNI wrapper around the existing Rust C API. GitHub Actions builds an AAR for arm64-v8a, armeabi-v7a and x86_64 (minSdk 23). Download the AAR from the workflow's GitHub Release. Models are not bundled in the AAR.
+
+### Usage
+
+Copy the AAR into your app's `libs/` directory and add `implementation(files("libs/bridge-release.aar"))` to the app dependencies. Extract the uncompressed model packs into app-accessible storage first. For English to Persian, pass the paths to core, English language, English input, Persian language and Persian output packs, respectively:
+
+```java
+try (TinyTranslate translator = new TinyTranslate(corePath, enPath, enInPath, faPath, faOutPath)) {
+    String result = translator.translate("Hello world", 2, 0);
+}
+```
+
+Import `org.soebb.tinytranslate.TinyTranslate`. Run model loading and translation on a worker thread. Beam 1 is greedy, 2 is faster beam search, 4 is the default quality setting (0 selects default). Controls are the bitmask described in include/tinytranslate.h. The wrapper currently supports plain text, not streaming or HTML. Close the translator when finished. Do not share a closed instance.
+
+### Build
+
+Install Rust, Android SDK 35, NDK 27.2.12479018, CMake 3.22.1, JDK 17 and Gradle 8.9. The workflow builds Rust static libraries for each ABI before invoking Gradle. See .github/workflows/android-library.yml for the exact commands. Model packs must be downloaded and extracted separately. Android integration is experimental; device testing is required.
