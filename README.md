@@ -38,6 +38,30 @@ Models and datasets used throughout training:
 
 The `android-library` branch adds a Java/JNI wrapper around the existing Rust C API. GitHub Actions builds an AAR for arm64-v8a, armeabi-v7a and x86_64 (minSdk 23). Download the AAR from the workflow's GitHub Release. Models are not bundled in the AAR.
 
+### Maven package (GitHub Packages)
+
+CI publishes `org.soebb:tinytranslate-android:0.1.<run-number>` on successful builds. Use the version from the corresponding workflow run. GitHub Packages requires authentication, even for public packages: use a GitHub token with `read:packages` and access to the package. Keep credentials outside source control (for example in `~/.gradle/gradle.properties`).
+
+In the consuming project's `settings.gradle` dependency repositories:
+
+```groovy
+maven {
+    url = uri('https://maven.pkg.github.com/Soebb/tinytranslate-android')
+    credentials {
+        username = providers.gradleProperty('gpr.user').get()
+        password = providers.gradleProperty('gpr.key').get()
+    }
+}
+```
+
+Then in the app module:
+
+```groovy
+implementation 'org.soebb:tinytranslate-android:0.1.<run-number>'
+```
+
+Replace `<run-number>` with the published run number. Set `gpr.user` and `gpr.key` in your local Gradle properties. Alternatively use the AAR from Releases without Maven authentication. The same AAR works in Java and Kotlin Android projects.
+
 ### Usage
 
 Copy `bridge-release.aar` into your app's `libs/` directory and add `implementation(files("libs/bridge-release.aar"))`. Models are not bundled or downloaded automatically. The application chooses which language pair to install. The AAR declares INTERNET permission for optional downloads.
