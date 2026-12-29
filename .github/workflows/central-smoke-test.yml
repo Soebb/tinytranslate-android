@@ -1,6 +1,8 @@
 name: Maven Central smoke test
 on:
   workflow_dispatch:
+  push:
+    branches: [android-central-smoke-test]
 permissions:
   contents: read
 jobs:
