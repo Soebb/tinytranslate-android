@@ -14,6 +14,12 @@ public final class TinyTranslate implements Closeable {
     private static native void freeCoreNative(long core);
     private static native byte[] translateNative(long handle, byte[] text, int beam, int controls, boolean html, float penalty, int maxTokens);
     private static native void closeNative(long handle);
+    private static native void parallelNative(long handle, int threads);
+    /** Select the host-native synchronous parallel-for scheduler (1..16 workers). */
+    public synchronized void useNativeParallelFor(int threads) {
+        if (threads < 1 || threads > 16) throw new IllegalArgumentException("threads must be 1..16");
+        ready(); parallelNative(handle, threads);
+    }
     private static native void threadsNative(long handle, int threads);
     private static native long streamNative(long handle, byte[] text, int beam, int controls, boolean html, float penalty, int maxTokens);
     private static native long tokenCountNative(long stream);
