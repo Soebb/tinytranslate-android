@@ -38,29 +38,35 @@ Models and datasets used throughout training:
 
 The `android-library` branch adds a Java/JNI wrapper around the existing Rust C API. GitHub Actions builds an AAR for arm64-v8a, armeabi-v7a and x86_64 (minSdk 23). Download the AAR from the workflow's GitHub Release. Models are not bundled in the AAR.
 
-### Maven package (GitHub Packages)
+### Maven Central (prepared, not yet published)
 
-CI publishes `org.soebb:tinytranslate-android:0.1.<run-number>` on successful builds. Use the version from the corresponding workflow run. GitHub Packages requires authentication, even for public packages: use a GitHub token with `read:packages` and access to the package. Keep credentials outside source control (for example in `~/.gradle/gradle.properties`).
-
-In the consuming project's `settings.gradle` dependency repositories:
-
-```groovy
-maven {
-    url = uri('https://maven.pkg.github.com/Soebb/tinytranslate-android')
-    credentials {
-        username = providers.gradleProperty('gpr.user').get()
-        password = providers.gradleProperty('gpr.key').get()
-    }
-}
-```
-
-Then in the app module:
+The intended coordinates are `io.github.soebb:tinytranslate-android:0.1.0`.
+After publication, add `mavenCentral()` to dependency repositories and:
 
 ```groovy
-implementation 'org.soebb:tinytranslate-android:0.1.<run-number>'
+implementation 'io.github.soebb:tinytranslate-android:0.1.0'
 ```
 
-Replace `<run-number>` with the published run number. Set `gpr.user` and `gpr.key` in your local Gradle properties. Alternatively use the AAR from Releases without Maven authentication. The same AAR works in Java and Kotlin Android projects.
+Java and Kotlin Android apps use the same AAR. Until publication, use the AAR from Releases.
+
+### Publishing to Central
+
+Register the GitHub account Soebb at https://central.sonatype.com/ and verify
+the `io.github.soebb` namespace. Generate a Central Portal user token and a
+GPG signing key; publish the public key to a supported keyserver. Configure
+these repository Actions secrets (never commit credentials):
+
+- `CENTRAL_USERNAME` and `CENTRAL_PASSWORD`: Portal user token pair.
+- `SIGNING_KEY`: ASCII-armored private GPG key.
+- `SIGNING_PASSWORD`: key passphrase, if set.
+
+The Android library workflow builds on pushes without uploading to Central.
+For a release, manually dispatch the workflow on this branch with
+`publish_central=true` and a new version such as `0.1.0`. It uploads a signed
+deployment for manual approval. Review validation in the Central Portal and
+publish there. Published versions cannot be overwritten. The workflow also
+continues to publish the AAR to GitHub Releases. Maven Central availability
+must be checked after approval.
 
 ### Usage
 
