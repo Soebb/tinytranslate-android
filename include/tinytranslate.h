@@ -90,6 +90,20 @@ void tinytranslate_string_free(char *s);
 tinytranslate_stream *tinytranslate_stream_new(const tinytranslate_translator *tr,
                                                const char *text, size_t text_len,
                                                int is_html, uint32_t beam, uint16_t ctrl_mask);
+/* Raw token inference: input must be nonempty valid source token IDs, within model length.
+ * Output is owned by caller and freed with tinytranslate_ids_free using the returned length. */
+uint32_t *tinytranslate_ids(const tinytranslate_translator *tr, const uint32_t *ids, size_t len,
+    uint32_t beam, size_t max_new_tokens, uint16_t controls, size_t *out_len);
+void tinytranslate_ids_free(uint32_t *ids, size_t len);
+/* Copy source (target=0) or target language; returns required bytes excluding NUL. */
+size_t tinytranslate_lang(const tinytranslate_translator *tr, int target, char *out, size_t cap);
+
+/* Extended streaming options; same semantics as translate_options. */
+tinytranslate_stream *tinytranslate_stream_new_options(const tinytranslate_translator *tr,
+    const char *text, size_t text_len, int is_html, uint32_t beam, uint16_t ctrl_mask,
+    float length_penalty, size_t max_tokens_per_chunk);
+/* Number of decoded tokens so far. */
+size_t tinytranslate_stream_token_count(const tinytranslate_stream *s);
 const char *tinytranslate_stream_next(tinytranslate_stream *s);
 void tinytranslate_stream_free(tinytranslate_stream *s);
 

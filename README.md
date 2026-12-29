@@ -52,7 +52,30 @@ TranslationOptions options = new TranslationOptions.Builder()
 String result = translator.translate("Hello world", options);
 ```
 
-Other per-request options include `lengthPenalty`, `maxTokensPerChunk` and `controls`. See `TranslationOptions` and `include/tinytranslate.h` for details. The Android wrapper currently supports plain text.
+Other per-request options include `lengthPenalty`, `maxTokensPerChunk` and `controls`. See `TranslationOptions` and `include/tinytranslate.h` for details. HTML mode is available via `html(true)`; see the advanced API below.
+
+## Advanced native API
+
+```java
+// Worker thread; install both directions first.
+try (TinyTranslate.Core core = models.openCore();
+     TinyTranslate enFa = models.open(core, "en", "fa");
+     TinyTranslate faEn = models.open(core, "fa", "en")) {
+    enFa.setThreads(2);
+    try (TinyTranslate.Stream stream = enFa.stream("Hello world", 2, 0, false)) {
+        String cumulative;
+        while ((cumulative = stream.next()) != null) {
+            // Replace the displayed text with cumulative, not append.
+        }
+    }
+}
+```
+
+Core is loaded once and shared by translators through Rust reference counting. The core handle may be closed after opening translators; it cannot then open new ones. The old open method remains compatible. Close streams and translators with try-with-resources. A translator allows one active stream; closing the translator closes its stream. Calls are serialized per translator. Stream results are cumulative and may change between steps; null means completion. Streaming also accepts TranslationOptions via stream(text, options), including length penalty and token budget. Stream.tokenCount() reports generated tokens while open. TinyTranslate.nativeVersion() reports the native pack format version.
+
+For Telegram-style HTML use `new TranslationOptions.Builder().html(true).build()` with translate, or pass true to stream. The Rust codec handles supported tags, emoji and links; this is not a general HTML parser or sanitizer. For host-managed links use the upstream numeric placeholder convention, e.g. `<a href="123" />` or `<a href="123">label</a>`, and restore the corresponding URL in the host. Upstream limits each chunk to 16 standalone and 16 labeled links, and 32 emoji slots. Do not treat translated HTML as trusted web content.
+
+`setThreads` configures the native translator; the native implementation clamps the count to 1–16 (so zero selects one thread). Set it before starting a stream. Alternatively use useNativeParallelFor(threads) to select the host-native synchronous parallel-for scheduler (1–16 workers). It creates and joins workers per call, so benchmark before using it instead of the default pool. Java callbacks are not invoked from native worker threads. Raw token-ID inference and Rust internal APIs are not part of this Java API.
 
 ## Use the source module
 

@@ -87,6 +87,18 @@ public final class ModelManager {
         if (!isInstalled(source, target)) throw new IllegalStateException("Models are not installed");
         return new TinyTranslate(path(names[0]), path(names[1]), path(names[2]), path(names[3]), path(names[4]));
     }
+    /** Load one core for multiple translators using this model directory. Worker thread only. */
+    public TinyTranslate.Core openCore() {
+        File core = new File(directory, "core.ttpack");
+        if (!core.isFile()) throw new IllegalStateException("Core is not installed");
+        return new TinyTranslate.Core(core.getAbsolutePath());
+    }
+    /** Open a direction using an already loaded core. */
+    public TinyTranslate open(TinyTranslate.Core core, String source, String target) {
+        String[] names = files(source, target);
+        if (!isInstalled(source, target)) throw new IllegalStateException("Models are not installed");
+        return new TinyTranslate(core, path(names[1]), path(names[2]), path(names[3]), path(names[4]));
+    }
     public boolean isEnglishPersianInstalled() { return isInstalled("en", "fa"); }
     public void downloadEnglishPersian(ProgressListener listener) throws IOException { download("en", "fa", listener); }
     public TinyTranslate openEnglishPersian() { return open("en", "fa"); }
