@@ -19,7 +19,7 @@
 
 - While other on-device models, such as Bergamot, usually require downloading two full language models and translating through English.
 - **On-Device Inference**: fitted to be run locally on desktop, mobile and even web.
-- **Stable HTML tags support**: model supports natively `<b>`,`<i>`,`<u>`,`<s>`,`<spoiler>`,`<blockquote>`,`<a>`,`<code>`,`<pre>`, `<emoji>`, each as one token. With `is_html=1`, the host app marks a standalone link as `<a href="123" />` or a translatable label as `<a href="123">text</a>`. TinyTranslate restores the tags with their original IDs. The app resolves each ID to its destination. Each chunk supports 16 standalone links and 16 labeled links. Bare URLs, mentions, hashtags, email addresses and commands are ordinary text.
+- **Stable HTML tags support**: model supports natively `<b>`,`<i>`,`<u>`,`<s>`,`<spoiler>`,`<blockquote>`,`<a>`,`<code>`,`<pre>`, `<emoji>`, each as one token. Links and emojis are normalized into `<a0>`-`<a15>`, `<e0>`-`<e31>` so model doesn't need to pass link or emoji through translation and only puts them in the right place. Emoji tags can be also useful for general masking text that shouldn't be translated.
 - **Gender of speaker and listener**: model supports passing gender of first and second person pronouns (`I` and `you`)
 
 ### License
