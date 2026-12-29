@@ -38,16 +38,16 @@ Models and datasets used throughout training:
 
 The `android-library` branch adds a Java/JNI wrapper around the existing Rust C API. GitHub Actions builds an AAR for arm64-v8a, armeabi-v7a and x86_64 (minSdk 23). Download the AAR from the workflow's GitHub Release. Models are not bundled in the AAR.
 
-### Maven Central (prepared, not yet published)
+### Maven Central
 
-The intended coordinates are `io.github.soebb:tinytranslate-android:0.1.0`.
+The published coordinates are `io.github.soebb:tinytranslate-android:0.1.0`.
 After publication, add `mavenCentral()` to dependency repositories and:
 
 ```groovy
 implementation 'io.github.soebb:tinytranslate-android:0.1.0'
 ```
 
-Java and Kotlin Android apps use the same AAR. Until publication, use the AAR from Releases.
+Java and Kotlin Android apps use the same AAR. Alternatively, use the AAR from Releases.
 
 ### Publishing to Central
 
@@ -143,3 +143,7 @@ Install Rust, Android SDK 35, NDK 27.2.12479018, CMake 3.22.1, JDK 17 and Gradle
 ### Sample app
 
 The sample source remains in `android/sample` for reference, but is no longer included in the Gradle build or published in releases. The workflow publishes only the AAR.
+
+### Maven Central smoke test
+
+On the `android-central-smoke-test` branch, the sample builds against the published `io.github.soebb:tinytranslate-android:0.1.0` dependency, not the local bridge. Run the **Maven Central smoke test** workflow manually to build the sample APK. This checks dependency resolution and compilation; on-device translation still requires installing the APK and downloading the model packs.
