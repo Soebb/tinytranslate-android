@@ -11,7 +11,7 @@ on:
         type: string
         default: '0.1.0'
   push:
-    branches: [android-library, android-maven-publishing, android-maven-central]
+    branches: [master]
 permissions:
   contents: write
   packages: write
@@ -67,6 +67,7 @@ jobs:
           done
           gradle -p android :bridge:publishToMavenCentral -PpublishVersion="$RELEASE_VERSION"
       - name: Publish AAR
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
