@@ -24,7 +24,7 @@
 
 ### License
 
-tinytranslate, including the model files in `models/`, is licensed under the [GNU General Public License v3.0 or later](LICENSE), with an [additional permission for app stores](LICENSE-EXCEPTION.md). If you distribute the app with this library or models, either for non-commercial or commercial use, please contribute to open source and release source code of your app.
+tinytranslate, including the model files in `models/`, is licensed under the [Apache License 2.0](LICENSE).
 
 ### Attribution
 
