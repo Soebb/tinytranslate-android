@@ -1,0 +1,7 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+ namespace 'org.soebb.tinytranslate.sample'
+ compileSdk 35
+ defaultConfig { applicationId 'org.soebb.tinytranslate.sample'; minSdk 23; targetSdk 35; versionCode 1; versionName '0.1' }
+}
+dependencies { implementation project(':bridge') }
