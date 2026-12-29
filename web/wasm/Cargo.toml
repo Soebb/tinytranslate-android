@@ -1,0 +1,21 @@
+[package]
+name = "tinytranslate-web"
+version = "0.2.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+# The browser build of tinytranslate: its C API (include/tinytranslate.h) + memory allocation for JavaScript.
+# Built by ../build_web.sh.
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+tinytranslate = { path = "../..", features = ["c-api"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

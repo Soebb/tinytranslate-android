@@ -1,0 +1,804 @@
+[
+  {
+    "lang": [
+      "core"
+    ],
+    "file": "core.ttpack.gz"
+  },
+  {
+    "lang": [
+      "en",
+      "en-US",
+      "en-GB",
+      "en-AU",
+      "en-CA"
+    ],
+    "file": "en.ttpack.gz",
+    "input_file": "en_in.ttpack.gz",
+    "output_file": "en_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ru",
+      "ru-RU"
+    ],
+    "file": "ru.ttpack.gz",
+    "input_file": "ru_in.ttpack.gz",
+    "output_file": "ru_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "zh",
+      "zh-Hans",
+      "zh-CN",
+      "zh-SG",
+      "zh-Hant",
+      "zh-TW",
+      "zh-Hant-TW",
+      "zh-Hant-HK",
+      "zh-HK"
+    ],
+    "file": "zh.ttpack.gz",
+    "input_file": "zh_in.ttpack.gz",
+    "output_file": "zh_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "uk",
+      "uk-UA"
+    ],
+    "file": "uk.ttpack.gz",
+    "input_file": "uk_in.ttpack.gz",
+    "output_file": "uk_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "uz",
+      "uz-Latn",
+      "uz-UZ",
+      "uz-Cyrl"
+    ],
+    "file": "uz.ttpack.gz",
+    "input_file": "uz_in.ttpack.gz",
+    "output_file": "uz_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "es",
+      "es-ES",
+      "es-419",
+      "es-MX",
+      "es-AR",
+      "es-US"
+    ],
+    "file": "es.ttpack.gz",
+    "input_file": "es_in.ttpack.gz",
+    "output_file": "es_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ar",
+      "ar-SA",
+      "ar-EG",
+      "ar-AE",
+      "ar-MSA",
+      "ar-LEV",
+      "ar-GLF",
+      "ar-LB",
+      "ar-SY",
+      "ar-JO",
+      "ar-PS",
+      "ar-KW",
+      "ar-QA",
+      "ar-BH",
+      "ar-OM"
+    ],
+    "file": "ar.ttpack.gz",
+    "input_file": "ar_in.ttpack.gz",
+    "output_file": "ar_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "fa",
+      "fa-IR"
+    ],
+    "file": "fa.ttpack.gz",
+    "input_file": "fa_in.ttpack.gz",
+    "output_file": "fa_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "tr",
+      "tr-TR"
+    ],
+    "file": "tr.ttpack.gz",
+    "input_file": "tr_in.ttpack.gz",
+    "output_file": "tr_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "de",
+      "de-DE",
+      "de-AT",
+      "de-CH"
+    ],
+    "file": "de.ttpack.gz",
+    "input_file": "de_in.ttpack.gz",
+    "output_file": "de_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "fr",
+      "fr-FR",
+      "fr-CA",
+      "fr-BE",
+      "fr-CH"
+    ],
+    "file": "fr.ttpack.gz",
+    "input_file": "fr_in.ttpack.gz",
+    "output_file": "fr_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "vi",
+      "vi-VN"
+    ],
+    "file": "vi.ttpack.gz",
+    "input_file": "vi_in.ttpack.gz",
+    "output_file": "vi_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "id",
+      "id-ID",
+      "in"
+    ],
+    "file": "id.ttpack.gz",
+    "input_file": "id_in.ttpack.gz",
+    "output_file": "id_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ko",
+      "ko-KR"
+    ],
+    "file": "ko.ttpack.gz",
+    "input_file": "ko_in.ttpack.gz",
+    "output_file": "ko_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "pt",
+      "pt-BR",
+      "pt-PT"
+    ],
+    "file": "pt.ttpack.gz",
+    "input_file": "pt_in.ttpack.gz",
+    "output_file": "pt_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "it",
+      "it-IT",
+      "it-CH"
+    ],
+    "file": "it.ttpack.gz",
+    "input_file": "it_in.ttpack.gz",
+    "output_file": "it_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "pl",
+      "pl-PL"
+    ],
+    "file": "pl.ttpack.gz",
+    "input_file": "pl_in.ttpack.gz",
+    "output_file": "pl_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "he",
+      "he-IL",
+      "iw"
+    ],
+    "file": "he.ttpack.gz",
+    "input_file": "he_in.ttpack.gz",
+    "output_file": "he_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ja",
+      "ja-JP"
+    ],
+    "file": "ja.ttpack.gz",
+    "input_file": "ja_in.ttpack.gz",
+    "output_file": "ja_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "sr",
+      "sr-Cyrl",
+      "sr-Latn",
+      "sr-RS"
+    ],
+    "file": "sr.ttpack.gz",
+    "input_file": "sr_in.ttpack.gz",
+    "output_file": "sr_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "my",
+      "my-MM"
+    ],
+    "file": "my.ttpack.gz",
+    "input_file": "my_in.ttpack.gz",
+    "output_file": "my_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ro",
+      "ro-RO",
+      "ro-MD"
+    ],
+    "file": "ro.ttpack.gz",
+    "input_file": "ro_in.ttpack.gz",
+    "output_file": "ro_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "nl",
+      "nl-NL",
+      "nl-BE"
+    ],
+    "file": "nl.ttpack.gz",
+    "input_file": "nl_in.ttpack.gz",
+    "output_file": "nl_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "cs",
+      "cs-CZ"
+    ],
+    "file": "cs.ttpack.gz",
+    "input_file": "cs_in.ttpack.gz",
+    "output_file": "cs_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "th",
+      "th-TH"
+    ],
+    "file": "th.ttpack.gz",
+    "input_file": "th_in.ttpack.gz",
+    "output_file": "th_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "el",
+      "el-GR"
+    ],
+    "file": "el.ttpack.gz",
+    "input_file": "el_in.ttpack.gz",
+    "output_file": "el_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "sk",
+      "sk-SK"
+    ],
+    "file": "sk.ttpack.gz",
+    "input_file": "sk_in.ttpack.gz",
+    "output_file": "sk_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "bg",
+      "bg-BG"
+    ],
+    "file": "bg.ttpack.gz",
+    "input_file": "bg_in.ttpack.gz",
+    "output_file": "bg_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "be",
+      "be-BY"
+    ],
+    "file": "be.ttpack.gz",
+    "input_file": "be_in.ttpack.gz",
+    "output_file": "be_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "hu",
+      "hu-HU"
+    ],
+    "file": "hu.ttpack.gz",
+    "input_file": "hu_in.ttpack.gz",
+    "output_file": "hu_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "bn",
+      "bn-BD",
+      "bn-IN"
+    ],
+    "file": "bn.ttpack.gz",
+    "input_file": "bn_in.ttpack.gz",
+    "output_file": "bn_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "km",
+      "km-KH"
+    ],
+    "file": "km.ttpack.gz",
+    "input_file": "km_in.ttpack.gz",
+    "output_file": "km_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ms",
+      "ms-MY",
+      "ms-SG"
+    ],
+    "file": "ms.ttpack.gz",
+    "input_file": "ms_in.ttpack.gz",
+    "output_file": "ms_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "hi",
+      "hi-IN"
+    ],
+    "file": "hi.ttpack.gz",
+    "input_file": "hi_in.ttpack.gz",
+    "output_file": "hi_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "kk",
+      "kk-KZ"
+    ],
+    "file": "kk.ttpack.gz",
+    "input_file": "kk_in.ttpack.gz",
+    "output_file": "kk_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "hr",
+      "hr-HR"
+    ],
+    "file": "hr.ttpack.gz",
+    "input_file": "hr_in.ttpack.gz",
+    "output_file": "hr_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "az",
+      "az-Latn",
+      "az-AZ"
+    ],
+    "file": "az.ttpack.gz",
+    "input_file": "az_in.ttpack.gz",
+    "output_file": "az_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "tg",
+      "tg-TJ"
+    ],
+    "file": "tg.ttpack.gz",
+    "input_file": "tg_in.ttpack.gz",
+    "output_file": "tg_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "am",
+      "am-ET"
+    ],
+    "file": "am.ttpack.gz",
+    "input_file": "am_in.ttpack.gz",
+    "output_file": "am_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "no",
+      "nb",
+      "nb-NO",
+      "nn",
+      "nn-NO"
+    ],
+    "file": "no.ttpack.gz",
+    "input_file": "no_in.ttpack.gz",
+    "output_file": "no_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "sv",
+      "sv-SE"
+    ],
+    "file": "sv.ttpack.gz",
+    "input_file": "sv_in.ttpack.gz",
+    "output_file": "sv_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "fi",
+      "fi-FI"
+    ],
+    "file": "fi.ttpack.gz",
+    "input_file": "fi_in.ttpack.gz",
+    "output_file": "fi_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "da",
+      "da-DK"
+    ],
+    "file": "da.ttpack.gz",
+    "input_file": "da_in.ttpack.gz",
+    "output_file": "da_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ky",
+      "ky-KG"
+    ],
+    "file": "ky.ttpack.gz",
+    "input_file": "ky_in.ttpack.gz",
+    "output_file": "ky_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "hy",
+      "hy-AM"
+    ],
+    "file": "hy.ttpack.gz",
+    "input_file": "hy_in.ttpack.gz",
+    "output_file": "hy_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ca",
+      "ca-ES"
+    ],
+    "file": "ca.ttpack.gz",
+    "input_file": "ca_in.ttpack.gz",
+    "output_file": "ca_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "bs",
+      "bs-BA"
+    ],
+    "file": "bs.ttpack.gz",
+    "input_file": "bs_in.ttpack.gz",
+    "output_file": "bs_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "lt",
+      "lt-LT"
+    ],
+    "file": "lt.ttpack.gz",
+    "input_file": "lt_in.ttpack.gz",
+    "output_file": "lt_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ur",
+      "ur-PK",
+      "ur-IN"
+    ],
+    "file": "ur.ttpack.gz",
+    "input_file": "ur_in.ttpack.gz",
+    "output_file": "ur_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "mt",
+      "mt-MT"
+    ],
+    "file": "mt.ttpack.gz",
+    "input_file": "mt_in.ttpack.gz",
+    "output_file": "mt_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ka",
+      "ka-GE"
+    ],
+    "file": "ka.ttpack.gz",
+    "input_file": "ka_in.ttpack.gz",
+    "output_file": "ka_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "sl",
+      "sl-SI"
+    ],
+    "file": "sl.ttpack.gz",
+    "input_file": "sl_in.ttpack.gz",
+    "output_file": "sl_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "mn",
+      "mn-MN"
+    ],
+    "file": "mn.ttpack.gz",
+    "input_file": "mn_in.ttpack.gz",
+    "output_file": "mn_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "lv",
+      "lv-LV"
+    ],
+    "file": "lv.ttpack.gz",
+    "input_file": "lv_in.ttpack.gz",
+    "output_file": "lv_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "mk",
+      "mk-MK"
+    ],
+    "file": "mk.ttpack.gz",
+    "input_file": "mk_in.ttpack.gz",
+    "output_file": "mk_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "af",
+      "af-ZA"
+    ],
+    "file": "af.ttpack.gz",
+    "input_file": "af_in.ttpack.gz",
+    "output_file": "af_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "et",
+      "et-EE"
+    ],
+    "file": "et.ttpack.gz",
+    "input_file": "et_in.ttpack.gz",
+    "output_file": "et_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "sq",
+      "sq-AL"
+    ],
+    "file": "sq.ttpack.gz",
+    "input_file": "sq_in.ttpack.gz",
+    "output_file": "sq_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ku",
+      "ku-TR",
+      "kmr"
+    ],
+    "file": "ku.ttpack.gz",
+    "input_file": "ku_in.ttpack.gz",
+    "output_file": "ku_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "mr",
+      "mr-IN"
+    ],
+    "file": "mr.ttpack.gz",
+    "input_file": "mr_in.ttpack.gz",
+    "output_file": "mr_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ta",
+      "ta-IN",
+      "ta-LK",
+      "ta-SG"
+    ],
+    "file": "ta.ttpack.gz",
+    "input_file": "ta_in.ttpack.gz",
+    "output_file": "ta_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "te",
+      "te-IN"
+    ],
+    "file": "te.ttpack.gz",
+    "input_file": "te_in.ttpack.gz",
+    "output_file": "te_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ml",
+      "ml-IN"
+    ],
+    "file": "ml.ttpack.gz",
+    "input_file": "ml_in.ttpack.gz",
+    "output_file": "ml_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "si",
+      "si-LK"
+    ],
+    "file": "si.ttpack.gz",
+    "input_file": "si_in.ttpack.gz",
+    "output_file": "si_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "tk",
+      "tk-TM"
+    ],
+    "file": "tk.ttpack.gz",
+    "input_file": "tk_in.ttpack.gz",
+    "output_file": "tk_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "kn",
+      "kn-IN"
+    ],
+    "file": "kn.ttpack.gz",
+    "input_file": "kn_in.ttpack.gz",
+    "output_file": "kn_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "pa",
+      "pa-IN",
+      "pa-Guru"
+    ],
+    "file": "pa.ttpack.gz",
+    "input_file": "pa_in.ttpack.gz",
+    "output_file": "pa_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "gu",
+      "gu-IN"
+    ],
+    "file": "gu.ttpack.gz",
+    "input_file": "gu_in.ttpack.gz",
+    "output_file": "gu_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "or",
+      "or-IN",
+      "ory"
+    ],
+    "file": "or.ttpack.gz",
+    "input_file": "or_in.ttpack.gz",
+    "output_file": "or_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "as",
+      "as-IN"
+    ],
+    "file": "as.ttpack.gz",
+    "input_file": "as_in.ttpack.gz",
+    "output_file": "as_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "lo",
+      "lo-LA"
+    ],
+    "file": "lo.ttpack.gz",
+    "input_file": "lo_in.ttpack.gz",
+    "output_file": "lo_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "is",
+      "is-IS"
+    ],
+    "file": "is.ttpack.gz",
+    "input_file": "is_in.ttpack.gz",
+    "output_file": "is_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "tt",
+      "tt-RU"
+    ],
+    "file": "tt.ttpack.gz",
+    "input_file": "tt_in.ttpack.gz",
+    "output_file": "tt_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ba",
+      "ba-RU"
+    ],
+    "file": "ba.ttpack.gz",
+    "input_file": "ba_in.ttpack.gz",
+    "output_file": "ba_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "yue",
+      "yue-Hant",
+      "zh-HK",
+      "zh-MO"
+    ],
+    "file": "yue.ttpack.gz",
+    "input_file": "yue_in.ttpack.gz",
+    "output_file": "yue_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "tl",
+      "tl-PH",
+      "fil",
+      "fil-PH"
+    ],
+    "file": "tl.ttpack.gz",
+    "input_file": "tl_in.ttpack.gz",
+    "output_file": "tl_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "gl",
+      "gl-ES"
+    ],
+    "file": "gl.ttpack.gz",
+    "input_file": "gl_in.ttpack.gz",
+    "output_file": "gl_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "so",
+      "so-SO"
+    ],
+    "file": "so.ttpack.gz",
+    "input_file": "so_in.ttpack.gz",
+    "output_file": "so_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "cy",
+      "cy-GB"
+    ],
+    "file": "cy.ttpack.gz",
+    "input_file": "cy_in.ttpack.gz",
+    "output_file": "cy_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "jv",
+      "jv-ID"
+    ],
+    "file": "jv.ttpack.gz",
+    "input_file": "jv_in.ttpack.gz",
+    "output_file": "jv_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ps",
+      "ps-AF"
+    ],
+    "file": "ps.ttpack.gz",
+    "input_file": "ps_in.ttpack.gz",
+    "output_file": "ps_out.ttpack.gz"
+  },
+  {
+    "lang": [
+      "ne",
+      "ne-NP"
+    ],
+    "file": "ne.ttpack.gz",
+    "input_file": "ne_in.ttpack.gz",
+    "output_file": "ne_out.ttpack.gz"
+  }
+]
