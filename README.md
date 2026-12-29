@@ -7,7 +7,7 @@ Android Java/JNI bindings for [TinyTranslate](https://github.com/dkaraush/tinytr
 Add Maven Central to your repositories and include:
 
 ```groovy
-implementation 'io.github.soebb:tinytranslate-android:0.1.0'
+implementation 'io.github.soebb:tinytranslate-android:0.2.0'
 ```
 
 Requires Android 6.0 (API 23) or newer. Supported ABIs: arm64-v8a, armeabi-v7a and x86_64.
