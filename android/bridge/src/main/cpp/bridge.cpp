@@ -155,3 +155,33 @@ Java_org_soebb_tinytranslate_TinyTranslate_parallelNative(JNIEnv*,jclass,jlong h
     auto* s=reinterpret_cast<Session*>(handle);
     if(s) tinytranslate_set_parallel_for(s->tr,parallelFor,reinterpret_cast<void*>(static_cast<uintptr_t>(threads)),static_cast<uint32_t>(threads));
 }
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_idsNative(JNIEnv* env,jclass,jlong handle,jintArray input,jint beam,jint maxTokens,jint controls) {
+    auto* s=reinterpret_cast<Session*>(handle);
+    if(!s || !input) return nullptr;
+    jsize n=env->GetArrayLength(input);
+    if(n==0) return nullptr;
+    jint* data=env->GetIntArrayElements(input,nullptr);
+    if(!data) return nullptr;
+    size_t len=0;
+    uint32_t* out=tinytranslate_ids(s->tr,reinterpret_cast<const uint32_t*>(data),n,beam,maxTokens,static_cast<uint16_t>(controls),&len);
+    env->ReleaseIntArrayElements(input,data,JNI_ABORT);
+    if(!out) return nullptr;
+    jintArray result=nullptr;
+    if(len<=INT32_MAX) {
+        result=env->NewIntArray(static_cast<jsize>(len));
+        if(result) env->SetIntArrayRegion(result,0,static_cast<jsize>(len),reinterpret_cast<const jint*>(out));
+    }
+    tinytranslate_ids_free(out,len);
+    return result;
+}
+extern "C" JNIEXPORT jstring JNICALL
+Java_org_soebb_tinytranslate_TinyTranslate_langNative(JNIEnv* env,jclass,jlong handle,jboolean target) {
+    auto* s=reinterpret_cast<Session*>(handle);
+    if(!s) return nullptr;
+    char lang[64]={};
+    size_t n=tinytranslate_lang(s->tr,target?1:0,lang,sizeof(lang));
+    if(n>=sizeof(lang)) return nullptr;
+    return env->NewStringUTF(lang);
+}
