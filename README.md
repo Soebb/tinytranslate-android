@@ -53,3 +53,7 @@ Import `org.soebb.tinytranslate.TinyTranslate`. Run model loading and translatio
 ### Build
 
 Install Rust, Android SDK 35, NDK 27.2.12479018, CMake 3.22.1, JDK 17 and Gradle 8.9. The workflow builds Rust static libraries for each ABI before invoking Gradle. See .github/workflows/android-library.yml for the exact commands. Model packs must be downloaded and extracted separately. Android integration is experimental; device testing is required.
+
+### Test app
+
+The workflow also publishes `sample-debug.apk`. The sample expects the five extracted packs in the model directory shown in the app: core.ttpack, en.ttpack, en_in.ttpack, fa.ttpack, fa_out.ttpack. Copy the files into that directory (or enter another readable directory). Press Load, then Translate. The app is a basic English-to-Persian test, not a production model downloader.
