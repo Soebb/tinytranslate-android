@@ -43,7 +43,7 @@ For per-request options, use `TranslationOptions.Builder`. See `include/tinytran
 
 The build uses JDK 17, Gradle 8.9, Android SDK 35, NDK 27.2.12479018 and CMake 3.22.1. See the workflows for build commands.
 
-Publishing requires the repository secrets `CENTRAL_USERNAME`, `CENTRAL_PASSWORD`, `SIGNING_KEY` and `SIGNING_PASSWORD`. Published versions cannot be overwritten.
+
 
 The sample is in `android/sample`; the source library is in `android/bridge`. Model files are not bundled in the AAR.
 
