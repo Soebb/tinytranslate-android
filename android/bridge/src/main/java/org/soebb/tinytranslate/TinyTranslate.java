@@ -87,6 +87,20 @@ public final class TinyTranslate implements Closeable {
         if (result == null) throw new IllegalStateException("Translation failed");
         return new String(result, StandardCharsets.UTF_8);
     }
+    /**
+     * Create an experimental latest-input-wins session. Do not use this translator for
+     * another request while the session is translating; close the session before reuse.
+     */
+    public IncrementalTranslationSession incremental(TranslationOptions options,
+            IncrementalTranslationSession.Listener listener) {
+        if (options == null || listener == null) throw new NullPointerException();
+        synchronized (this) {
+            if (handle == 0) throw new IllegalStateException("Translator is closed");
+            if (active != null) throw new IllegalStateException("Close active stream first");
+        }
+        return new IncrementalTranslationSession(this, options, listener);
+    }
+
     public Stream stream(String text, int beam, int controls, boolean html) {
         return stream(text, new TranslationOptions.Builder().beamSize(beam).controls(controls).html(html).build());
     }
