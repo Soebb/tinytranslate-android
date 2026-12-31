@@ -11,7 +11,7 @@ on:
         type: string
         default: '0.2.0'
   push:
-    branches: [android-library]
+    branches: [android-library, experimental-incremental-translation]
 permissions:
   contents: write
   packages: write
