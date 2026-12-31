@@ -77,6 +77,39 @@ For Telegram-style HTML use `new TranslationOptions.Builder().html(true).build()
 
 `setThreads` configures the native translator; the native implementation clamps the count to 1–16 (so zero selects one thread). Set it before starting a stream. Alternatively use useNativeParallelFor(threads) to select the host-native synchronous parallel-for scheduler (1–16 workers). It creates and joins workers per call, so benchmark before using it instead of the default pool. Java callbacks are not invoked from native worker threads. Raw token-ID inference and Rust internal APIs are not part of this Java API.
 
+## Experimental incremental translation API
+
+The experimental `IncrementalTranslationSession` is available on the
+`experimental-incremental-translation` branch. It does not change the model or reuse
+encoder/decoder computation between revisions: each complete input snapshot starts a
+new native stream, and a newer revision makes the older stream obsolete.
+
+```java
+IncrementalTranslationSession session = translator.incremental(
+    TranslationOptions.DEFAULT,
+    new IncrementalTranslationSession.Listener() {
+        @Override public void onUpdate(IncrementalTranslationSession.Result result) {
+            // Replace the UI text with result.text; it is cumulative.
+            // result.stablePrefix is a best-effort common prefix, not a guarantee.
+            // result.finalResult is true after finish(input) completes.
+        }
+    });
+
+// Send the complete current input, not just the newly typed characters.
+session.update("Hello");
+session.update("Hello world");
+session.finish("Hello world!");
+// Close the session before using this translator for another request.
+session.close();
+```
+
+Callbacks run on the session worker thread. Cancellation is cooperative between native
+decode steps; a currently executing native step is not forcibly interrupted. The session
+uses latest-input-wins semantics and does not queue every intermediate input. The
+stable prefix is a heuristic derived from successive cumulative hypotheses and may
+change; it is not a semantic guarantee. Close the session before closing or reusing its
+translator. This API is experimental and may be revised.
+
 ## Use the source module
 
 Alternatively, clone this repository alongside your Android project and build the native libraries first. On Linux, macOS or WSL, install Rust (rustup), Android NDK 27.2.12479018 and set `ANDROID_NDK_HOME` to the NDK directory, then run from the cloned repository:
