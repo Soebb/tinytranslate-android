@@ -122,6 +122,7 @@ public final class IncrementalTranslationSession implements Closeable {
             try {
                 stream = translator.stream(input, options);
                 String previousSnapshot = null;
+                String commonSoFar = null;
                 String stablePrefix = "";
                 for (;;) {
                     synchronized (lock) {
@@ -138,8 +139,11 @@ public final class IncrementalTranslationSession implements Closeable {
                         break;
                     }
 
-                    if (previousSnapshot != null) {
-                        stablePrefix = commonPrefix(previousSnapshot, snapshot);
+                    if (commonSoFar == null) {
+                        commonSoFar = snapshot;
+                    } else {
+                        commonSoFar = commonPrefix(commonSoFar, snapshot);
+                        stablePrefix = commonSoFar;
                     }
                     previousSnapshot = snapshot;
                     if (isCurrent(jobRevision)) {
